@@ -1,0 +1,4 @@
+module CaptureRing {
+    header "CaptureRing.h"
+    export *
+}

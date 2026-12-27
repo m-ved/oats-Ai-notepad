@@ -1,0 +1,24 @@
+{
+  "suiteID": "phase-0b11-baseline",
+  "sampleRate": 16000,
+  "channels": 1,
+  "sampleFormat": "PCM16",
+  "chunkDurationSeconds": 0.25,
+  "maxBufferedChunksPerStream": 48,
+  "windowSeconds": 6,
+  "partialSeconds": 2,
+  "language": "auto",
+  "models": [
+    "openai_whisper-small",
+    "openai_whisper-large-v3-v20240930_turbo_632MB"
+  ],
+  "voices": {
+    "americanEnglish": "Samantha",
+    "americanEnglishAlt": "Daniel",
+    "indianEnglish": "Rishi",
+    "indianEnglishAlt": "Aman",
+    "hindi": "Lekha"
+  },
+  "boundarySeconds": [6, 12, 18, 24, 30],
+  "notes": "Research thresholds from REA documents 16-25 are unverified hypotheses. This configuration records the current production 0B.1 decoder settings only."
+}

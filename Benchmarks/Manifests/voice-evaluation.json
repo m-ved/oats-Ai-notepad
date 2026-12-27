@@ -1,0 +1,781 @@
+{
+  "sayVoicesInstalled": [
+    {
+      "name": "Albert",
+      "locale": "en_US"
+    },
+    {
+      "name": "Alex",
+      "locale": "en_US"
+    },
+    {
+      "name": "Alice",
+      "locale": "it_IT"
+    },
+    {
+      "name": "Soumya",
+      "locale": "kn_IN"
+    },
+    {
+      "name": "Alva",
+      "locale": "sv_SE"
+    },
+    {
+      "name": "Aman (English (India))",
+      "locale": "en_IN"
+    },
+    {
+      "name": "Aman (English (India))",
+      "locale": "en_IN"
+    },
+    {
+      "name": "Am\u00e9lie",
+      "locale": "fr_CA"
+    },
+    {
+      "name": "Amira",
+      "locale": "ms_MY"
+    },
+    {
+      "name": "Anna",
+      "locale": "de_DE"
+    },
+    {
+      "name": "Aru",
+      "locale": "kk_KZ"
+    },
+    {
+      "name": "Bad",
+      "locale": "News"
+    },
+    {
+      "name": "Bahh",
+      "locale": "en_US"
+    },
+    {
+      "name": "Bells",
+      "locale": "en_US"
+    },
+    {
+      "name": "Boing",
+      "locale": "en_US"
+    },
+    {
+      "name": "Bubbles",
+      "locale": "en_US"
+    },
+    {
+      "name": "Carmit",
+      "locale": "he_IL"
+    },
+    {
+      "name": "Cellos",
+      "locale": "en_US"
+    },
+    {
+      "name": "Damayanti",
+      "locale": "id_ID"
+    },
+    {
+      "name": "Daniel (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Daniel (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Daria",
+      "locale": "bg_BG"
+    },
+    {
+      "name": "Wobble",
+      "locale": "en_US"
+    },
+    {
+      "name": "Eddy (German (Germany))",
+      "locale": "de_DE"
+    },
+    {
+      "name": "Eddy (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Eddy (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Eddy (Spanish (Spain))",
+      "locale": "es_ES"
+    },
+    {
+      "name": "Eddy (Spanish (Mexico))",
+      "locale": "es_MX"
+    },
+    {
+      "name": "Eddy (Finnish (Finland))",
+      "locale": "fi_FI"
+    },
+    {
+      "name": "Eddy (French (Canada))",
+      "locale": "fr_CA"
+    },
+    {
+      "name": "Eddy (French (France))",
+      "locale": "fr_FR"
+    },
+    {
+      "name": "Eddy (Italian (Italy))",
+      "locale": "it_IT"
+    },
+    {
+      "name": "Eddy (Japanese (Japan))",
+      "locale": "ja_JP"
+    },
+    {
+      "name": "Eddy (Korean (South Korea))",
+      "locale": "ko_KR"
+    },
+    {
+      "name": "Eddy (Portuguese (Brazil))",
+      "locale": "pt_BR"
+    },
+    {
+      "name": "Eddy (Chinese (China mainland))",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Eddy (Chinese (Taiwan))",
+      "locale": "zh_TW"
+    },
+    {
+      "name": "Ellen",
+      "locale": "nl_BE"
+    },
+    {
+      "name": "Evan (Enhanced)",
+      "locale": "en_US"
+    },
+    {
+      "name": "Flo (German (Germany))",
+      "locale": "de_DE"
+    },
+    {
+      "name": "Flo (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Flo (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Flo (Spanish (Spain))",
+      "locale": "es_ES"
+    },
+    {
+      "name": "Flo (Spanish (Mexico))",
+      "locale": "es_MX"
+    },
+    {
+      "name": "Flo (Finnish (Finland))",
+      "locale": "fi_FI"
+    },
+    {
+      "name": "Flo (French (Canada))",
+      "locale": "fr_CA"
+    },
+    {
+      "name": "Flo (French (France))",
+      "locale": "fr_FR"
+    },
+    {
+      "name": "Flo (Italian (Italy))",
+      "locale": "it_IT"
+    },
+    {
+      "name": "Flo (Japanese (Japan))",
+      "locale": "ja_JP"
+    },
+    {
+      "name": "Flo (Korean (South Korea))",
+      "locale": "ko_KR"
+    },
+    {
+      "name": "Flo (Portuguese (Brazil))",
+      "locale": "pt_BR"
+    },
+    {
+      "name": "Flo (Chinese (China mainland))",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Flo (Chinese (Taiwan))",
+      "locale": "zh_TW"
+    },
+    {
+      "name": "Fred",
+      "locale": "en_US"
+    },
+    {
+      "name": "Geeta",
+      "locale": "te_IN"
+    },
+    {
+      "name": "Good",
+      "locale": "News"
+    },
+    {
+      "name": "Grandma (German (Germany))",
+      "locale": "de_DE"
+    },
+    {
+      "name": "Grandma (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Grandma (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Grandma (Spanish (Spain))",
+      "locale": "es_ES"
+    },
+    {
+      "name": "Grandma (Spanish (Mexico))",
+      "locale": "es_MX"
+    },
+    {
+      "name": "Grandma (Finnish (Finland))",
+      "locale": "fi_FI"
+    },
+    {
+      "name": "Grandma (French (Canada))",
+      "locale": "fr_CA"
+    },
+    {
+      "name": "Grandma (French (France))",
+      "locale": "fr_FR"
+    },
+    {
+      "name": "Grandma (Italian (Italy))",
+      "locale": "it_IT"
+    },
+    {
+      "name": "Grandma (Japanese (Japan))",
+      "locale": "ja_JP"
+    },
+    {
+      "name": "Grandma (Korean (South Korea))",
+      "locale": "ko_KR"
+    },
+    {
+      "name": "Grandma (Portuguese (Brazil))",
+      "locale": "pt_BR"
+    },
+    {
+      "name": "Grandma (Chinese (China mainland))",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Grandma (Chinese (Taiwan))",
+      "locale": "zh_TW"
+    },
+    {
+      "name": "Grandpa (German (Germany))",
+      "locale": "de_DE"
+    },
+    {
+      "name": "Grandpa (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Grandpa (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Grandpa (Spanish (Spain))",
+      "locale": "es_ES"
+    },
+    {
+      "name": "Grandpa (Spanish (Mexico))",
+      "locale": "es_MX"
+    },
+    {
+      "name": "Grandpa (Finnish (Finland))",
+      "locale": "fi_FI"
+    },
+    {
+      "name": "Grandpa (French (Canada))",
+      "locale": "fr_CA"
+    },
+    {
+      "name": "Grandpa (French (France))",
+      "locale": "fr_FR"
+    },
+    {
+      "name": "Grandpa (Italian (Italy))",
+      "locale": "it_IT"
+    },
+    {
+      "name": "Grandpa (Japanese (Japan))",
+      "locale": "ja_JP"
+    },
+    {
+      "name": "Grandpa (Korean (South Korea))",
+      "locale": "ko_KR"
+    },
+    {
+      "name": "Grandpa (Portuguese (Brazil))",
+      "locale": "pt_BR"
+    },
+    {
+      "name": "Grandpa (Chinese (China mainland))",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Grandpa (Chinese (Taiwan))",
+      "locale": "zh_TW"
+    },
+    {
+      "name": "Jester",
+      "locale": "en_US"
+    },
+    {
+      "name": "Ioana",
+      "locale": "ro_RO"
+    },
+    {
+      "name": "Jacques",
+      "locale": "fr_FR"
+    },
+    {
+      "name": "Joana",
+      "locale": "pt_PT"
+    },
+    {
+      "name": "Junior",
+      "locale": "en_US"
+    },
+    {
+      "name": "Kanya",
+      "locale": "th_TH"
+    },
+    {
+      "name": "Karen",
+      "locale": "en_AU"
+    },
+    {
+      "name": "Kathy",
+      "locale": "en_US"
+    },
+    {
+      "name": "Kyoko",
+      "locale": "ja_JP"
+    },
+    {
+      "name": "Lana",
+      "locale": "hr_HR"
+    },
+    {
+      "name": "Laura",
+      "locale": "sk_SK"
+    },
+    {
+      "name": "Lekha (Hindi (India))",
+      "locale": "hi_IN"
+    },
+    {
+      "name": "Lekha (Hindi (India))",
+      "locale": "hi_IN"
+    },
+    {
+      "name": "Lesya",
+      "locale": "uk_UA"
+    },
+    {
+      "name": "Linh",
+      "locale": "vi_VN"
+    },
+    {
+      "name": "Luciana",
+      "locale": "pt_BR"
+    },
+    {
+      "name": "Majed",
+      "locale": "ar_001"
+    },
+    {
+      "name": "T\u00fcnde",
+      "locale": "hu_HU"
+    },
+    {
+      "name": "Meijia",
+      "locale": "zh_TW"
+    },
+    {
+      "name": "Melina",
+      "locale": "el_GR"
+    },
+    {
+      "name": "Milena",
+      "locale": "ru_RU"
+    },
+    {
+      "name": "Moira",
+      "locale": "en_IE"
+    },
+    {
+      "name": "M\u00f3nica",
+      "locale": "es_ES"
+    },
+    {
+      "name": "Montse",
+      "locale": "ca_ES"
+    },
+    {
+      "name": "Nora",
+      "locale": "nb_NO"
+    },
+    {
+      "name": "Ona",
+      "locale": "lt_LT"
+    },
+    {
+      "name": "Organ",
+      "locale": "en_US"
+    },
+    {
+      "name": "Paulina",
+      "locale": "es_MX"
+    },
+    {
+      "name": "Piya",
+      "locale": "bn_IN"
+    },
+    {
+      "name": "Superstar",
+      "locale": "en_US"
+    },
+    {
+      "name": "Ralph",
+      "locale": "en_US"
+    },
+    {
+      "name": "Reed (German (Germany))",
+      "locale": "de_DE"
+    },
+    {
+      "name": "Reed (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Reed (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Reed (Spanish (Spain))",
+      "locale": "es_ES"
+    },
+    {
+      "name": "Reed (Spanish (Mexico))",
+      "locale": "es_MX"
+    },
+    {
+      "name": "Reed (Finnish (Finland))",
+      "locale": "fi_FI"
+    },
+    {
+      "name": "Reed (French (Canada))",
+      "locale": "fr_CA"
+    },
+    {
+      "name": "Reed (Italian (Italy))",
+      "locale": "it_IT"
+    },
+    {
+      "name": "Reed (Japanese (Japan))",
+      "locale": "ja_JP"
+    },
+    {
+      "name": "Reed (Korean (South Korea))",
+      "locale": "ko_KR"
+    },
+    {
+      "name": "Reed (Portuguese (Brazil))",
+      "locale": "pt_BR"
+    },
+    {
+      "name": "Reed (Chinese (China mainland))",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Reed (Chinese (Taiwan))",
+      "locale": "zh_TW"
+    },
+    {
+      "name": "Rishi (English (India))",
+      "locale": "en_IN"
+    },
+    {
+      "name": "Rishi (English (India))",
+      "locale": "en_IN"
+    },
+    {
+      "name": "Rocko (German (Germany))",
+      "locale": "de_DE"
+    },
+    {
+      "name": "Rocko (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Rocko (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Rocko (Spanish (Spain))",
+      "locale": "es_ES"
+    },
+    {
+      "name": "Rocko (Spanish (Mexico))",
+      "locale": "es_MX"
+    },
+    {
+      "name": "Rocko (Finnish (Finland))",
+      "locale": "fi_FI"
+    },
+    {
+      "name": "Rocko (French (Canada))",
+      "locale": "fr_CA"
+    },
+    {
+      "name": "Rocko (French (France))",
+      "locale": "fr_FR"
+    },
+    {
+      "name": "Rocko (Italian (Italy))",
+      "locale": "it_IT"
+    },
+    {
+      "name": "Rocko (Japanese (Japan))",
+      "locale": "ja_JP"
+    },
+    {
+      "name": "Rocko (Korean (South Korea))",
+      "locale": "ko_KR"
+    },
+    {
+      "name": "Rocko (Portuguese (Brazil))",
+      "locale": "pt_BR"
+    },
+    {
+      "name": "Rocko (Chinese (China mainland))",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Rocko (Chinese (Taiwan))",
+      "locale": "zh_TW"
+    },
+    {
+      "name": "Samantha (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Samantha (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Sandy (German (Germany))",
+      "locale": "de_DE"
+    },
+    {
+      "name": "Sandy (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Sandy (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Sandy (Spanish (Spain))",
+      "locale": "es_ES"
+    },
+    {
+      "name": "Sandy (Spanish (Mexico))",
+      "locale": "es_MX"
+    },
+    {
+      "name": "Sandy (Finnish (Finland))",
+      "locale": "fi_FI"
+    },
+    {
+      "name": "Sandy (French (Canada))",
+      "locale": "fr_CA"
+    },
+    {
+      "name": "Sandy (French (France))",
+      "locale": "fr_FR"
+    },
+    {
+      "name": "Sandy (Italian (Italy))",
+      "locale": "it_IT"
+    },
+    {
+      "name": "Sandy (Japanese (Japan))",
+      "locale": "ja_JP"
+    },
+    {
+      "name": "Sandy (Korean (South Korea))",
+      "locale": "ko_KR"
+    },
+    {
+      "name": "Sandy (Portuguese (Brazil))",
+      "locale": "pt_BR"
+    },
+    {
+      "name": "Sandy (Chinese (China mainland))",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Sandy (Chinese (Taiwan))",
+      "locale": "zh_TW"
+    },
+    {
+      "name": "Sara",
+      "locale": "da_DK"
+    },
+    {
+      "name": "Satu",
+      "locale": "fi_FI"
+    },
+    {
+      "name": "Shelley (German (Germany))",
+      "locale": "de_DE"
+    },
+    {
+      "name": "Shelley (English (UK))",
+      "locale": "en_GB"
+    },
+    {
+      "name": "Shelley (English (US))",
+      "locale": "en_US"
+    },
+    {
+      "name": "Shelley (Spanish (Spain))",
+      "locale": "es_ES"
+    },
+    {
+      "name": "Shelley (Spanish (Mexico))",
+      "locale": "es_MX"
+    },
+    {
+      "name": "Shelley (Finnish (Finland))",
+      "locale": "fi_FI"
+    },
+    {
+      "name": "Shelley (French (Canada))",
+      "locale": "fr_CA"
+    },
+    {
+      "name": "Shelley (French (France))",
+      "locale": "fr_FR"
+    },
+    {
+      "name": "Shelley (Italian (Italy))",
+      "locale": "it_IT"
+    },
+    {
+      "name": "Shelley (Japanese (Japan))",
+      "locale": "ja_JP"
+    },
+    {
+      "name": "Shelley (Korean (South Korea))",
+      "locale": "ko_KR"
+    },
+    {
+      "name": "Shelley (Portuguese (Brazil))",
+      "locale": "pt_BR"
+    },
+    {
+      "name": "Shelley (Chinese (China mainland))",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Shelley (Chinese (Taiwan))",
+      "locale": "zh_TW"
+    },
+    {
+      "name": "Sinji",
+      "locale": "zh_HK"
+    },
+    {
+      "name": "Tara",
+      "locale": "en_IN"
+    },
+    {
+      "name": "Tessa",
+      "locale": "en_ZA"
+    },
+    {
+      "name": "Thomas",
+      "locale": "fr_FR"
+    },
+    {
+      "name": "Tina",
+      "locale": "sl_SI"
+    },
+    {
+      "name": "Tingting",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Trinoids",
+      "locale": "en_US"
+    },
+    {
+      "name": "Vani",
+      "locale": "ta_IN"
+    },
+    {
+      "name": "Whisper",
+      "locale": "en_US"
+    },
+    {
+      "name": "Xander",
+      "locale": "nl_NL"
+    },
+    {
+      "name": "Yelda",
+      "locale": "tr_TR"
+    },
+    {
+      "name": "Yuna",
+      "locale": "ko_KR"
+    },
+    {
+      "name": "Zarvox",
+      "locale": "en_US"
+    },
+    {
+      "name": "Zosia",
+      "locale": "pl_PL"
+    },
+    {
+      "name": "Zuzana",
+      "locale": "cs_CZ"
+    }
+  ],
+  "selected": {
+    "americanEnglish": "Samantha (English (US))",
+    "americanEnglishAlt": "Daniel (English (UK))",
+    "indianEnglish": "Rishi (English (India))",
+    "indianEnglishAlt": "Aman (English (India))",
+    "hindi": "Lekha (Hindi (India))"
+  },
+  "avSpeechSynthesizer": null,
+  "limitations": [
+    "Synthetic macOS voices are not human meeting speech.",
+    "Hindi and Hinglish fixtures use the installed Lekha voice; Roman Hinglish is pronounced as that voice interprets Latin text.",
+    "No additional voices were installed."
+  ]
+}
