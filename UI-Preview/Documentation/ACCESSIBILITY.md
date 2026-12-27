@@ -1,4 +1,4 @@
-# Accessibility Guide — MeetingEngine UI Preview
+# Accessibility Guide — Oats AI-Notepad UI Preview
 
 ## 1. Visual Contrast & Dynamic Appearance
 - Primary text (`#1C1B18` on `#FAF9F5` light; `#F2F0E8` on `#151513` dark) exceeds **14:1 (WCAG AAA)**.

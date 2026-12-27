@@ -121,7 +121,7 @@ struct SettingsView: View {
             }
 
             settingsGroup("Behavior") {
-                settingsToggle("Launch at login (preview)", subtitle: "Keep MeetingEngine quietly available in the menu bar", isOn: $store.settings.launchAtLoginPreview)
+                settingsToggle("Launch at login (preview)", subtitle: "Keep Oats AI-Notepad quietly available in the menu bar", isOn: $store.settings.launchAtLoginPreview)
                 Divider().overlay(MEColors.borderSubtle)
                 settingsToggle("Open meeting notes automatically on capture", subtitle: "Bring your active notepad forward when a recording begins", isOn: $store.settings.autoOpenNotesOnMeetingStart)
                 Divider().overlay(MEColors.borderSubtle)
@@ -295,7 +295,7 @@ struct SettingsView: View {
             HStack(spacing: MESpacing.md) {
                 MEBrandMark(size: 48)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("oats-Ai notepad UI Preview")
+                    Text("Oats AI-Notepad UI Preview")
                         .font(METypography.sectionHeading)
                         .foregroundStyle(MEColors.textPrimary)
                     Text("Version 0.1.0-preview · Isolated SwiftUI Prototype (local.meetingengine.uipreview)")
@@ -306,10 +306,10 @@ struct SettingsView: View {
 
             settingsGroup("Open-source information") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("oats-Ai notepad is an open-source, 100% offline-first macOS meeting assistant built natively for Apple Silicon in Swift and SwiftUI.")
+                    Text("Oats AI-Notepad is an open-source, 100% offline-first macOS meeting assistant built natively for Apple Silicon in Swift and SwiftUI.")
                         .font(METypography.rowPreview)
                         .foregroundStyle(MEColors.textPrimary)
-                    Text("License: Pending final open-source license selection by project maintainers.")
+                    Text("License: MIT. Third-party dependencies and model weights retain their respective licenses.")
                         .font(METypography.metadata)
                         .foregroundStyle(MEColors.textSecondary)
                     Text("Acknowledgments: Designed around pluggable local open-source ASR providers including WhisperKit (MIT), FluidAudio/Parakeet, MLX Swift Qwen3-ASR, whisper.cpp, and Moonshine.")

@@ -40,7 +40,7 @@ static double cpu_percent(const struct Sample *from, const struct Sample *to) {
 
 int main(int argc, char **argv) {
     if (argc != 3) {
-        fprintf(stderr, "Usage: %s PID path/to/MeetingEngine.app/Contents/MacOS/MeetingEngine\n", argv[0]);
+        fprintf(stderr, "Usage: %s PID path/to/Oats AI-Notepad.app/Contents/MacOS/Oats AI-Notepad\n", argv[0]);
         return 2;
     }
     char *end, expected[PATH_MAX];

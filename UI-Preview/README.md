@@ -1,6 +1,6 @@
-# oats-Ai notepad UI Preview
+# Oats AI-Notepad UI Preview
 
-An isolated native macOS SwiftUI frontend prototype exploring the future production UI/UX of **oats-Ai notepad** — an open-source, 100% offline-first AI meeting assistant for Apple Silicon Macs.
+An isolated native macOS SwiftUI frontend prototype exploring the future production UI/UX of **Oats AI-Notepad** — an open-source, 100% offline-first AI meeting assistant for Apple Silicon Macs.
 
 - **Bundle Identifier:** `local.meetingengine.uipreview`
 - **Target:** Apple Silicon (`arm64`), macOS 14.2+, zero third-party dependencies, zero permissions requested
@@ -10,7 +10,7 @@ An isolated native macOS SwiftUI frontend prototype exploring the future product
 
 ```sh
 Scripts/check.sh debug
-open DerivedData/Build/Products/Debug/"MeetingEngine UI Preview.app"
+open "DerivedData/Build/Products/Debug/Oats AI-Notepad UI Preview.app"
 Scripts/check.sh test
 ```
 

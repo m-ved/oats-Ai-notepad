@@ -85,10 +85,10 @@ struct OnboardingView: View {
     private var welcomeStep: some View {
         VStack(alignment: .leading, spacing: MESpacing.md) {
             MEBrandMark(size: 48)
-            Text("Welcome to MeetingEngine")
+            Text("Welcome to Oats AI-Notepad")
                 .font(METypography.meetingTitle)
                 .foregroundStyle(MEColors.textPrimary)
-            Text("A calm, open-source macOS notebook for your meetings. Jot rough notes while you talk — MeetingEngine weaves them with private on-device transcripts after every call.")
+            Text("A calm, open-source macOS notebook for your meetings. Jot rough notes while you talk — Oats AI-Notepad weaves them with private on-device transcripts after every call.")
                 .font(METypography.editorBody)
                 .foregroundStyle(MEColors.textSecondary)
                 .lineSpacing(5)
@@ -174,7 +174,7 @@ struct OnboardingView: View {
             Text("Minimal macOS audio permissions")
                 .font(METypography.pageTitle)
                 .foregroundStyle(MEColors.textPrimary)
-            Text("oats-Ai notepad asks only for the exact permissions needed when you explicitly start a recording.")
+            Text("Oats AI-Notepad asks only for the exact permissions needed when you explicitly start a recording.")
                 .font(METypography.rowPreview)
                 .foregroundStyle(MEColors.textSecondary)
 

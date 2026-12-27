@@ -1,4 +1,4 @@
-# Interaction Design — MeetingEngine UI Preview
+# Interaction Design — Oats AI-Notepad UI Preview
 
 ## 1. Motion & Timing Principles (`MEAnimations.swift`)
 - **Short and intentional:** `0.14 s easeOut` for micro-states (tabs, hover, formatting strip, pill expand) and `0.20 s easeInOut` for structural panel collapse/expansion (sidebar, right inspector).

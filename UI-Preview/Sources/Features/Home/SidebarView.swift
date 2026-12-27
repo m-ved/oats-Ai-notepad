@@ -69,9 +69,11 @@ struct SidebarView: View {
         HStack(spacing: MESpacing.xs) {
             MEBrandMark(size: 22)
             VStack(alignment: .leading, spacing: 0) {
-                Text("oats-Ai notepad")
+                Text("Oats AI-Notepad")
                     .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(MEColors.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Text("UI Preview")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(MEColors.textTertiary)

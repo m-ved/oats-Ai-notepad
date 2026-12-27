@@ -1,6 +1,6 @@
 # Offline AI Transcription Architecture (Phase 0B.0)
 
-MeetingEngine is an open-source, offline-first, native Swift/SwiftUI macOS application for Apple Silicon (M1 and newer, macOS 14.2+). Phase 0B.0 establishes a **model-independent offline speech recognition architecture** cleanly decoupled from the verified Phase 0A dual-channel audio capture engine.
+Oats AI-Notepad is an open-source, offline-first, native Swift/SwiftUI macOS application for Apple Silicon (M1 and newer, macOS 14.2+). Phase 0B.0 establishes a **model-independent offline speech recognition architecture** cleanly decoupled from the verified Phase 0A dual-channel audio capture engine.
 
 No individual AI framework (such as WhisperKit, FluidAudio, MLX Swift, whisper.cpp, or Moonshine) is a mandatory dependency of the core capture or transcription layers.
 

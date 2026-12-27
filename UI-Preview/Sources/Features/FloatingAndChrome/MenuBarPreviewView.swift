@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Screen 13 — Native macOS Menu Bar Dropdown for the isolated UI Preview.
-/// Clearly identified as "oats-Ai notepad UI Preview" so it never conflicts with the production app.
+/// Clearly identified as "Oats AI-Notepad UI Preview" so it never conflicts with the production app.
 struct MenuBarPreviewView: View {
     @EnvironmentObject private var store: WorkspaceStore
     let onOpenMainWindow: () -> Void
@@ -11,9 +11,11 @@ struct MenuBarPreviewView: View {
             HStack(spacing: MESpacing.xs) {
                 MEBrandMark(size: 20)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("oats-Ai notepad UI Preview")
+                    Text("Oats AI-Notepad UI Preview")
                         .font(METypography.controlLabel)
                         .foregroundStyle(MEColors.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Text("\(store.recordingPhase.rawValue) · \(store.selectedModel?.shortDisplayName ?? "Offline")")
                         .font(METypography.micro)
                         .foregroundStyle(MEColors.textSecondary)

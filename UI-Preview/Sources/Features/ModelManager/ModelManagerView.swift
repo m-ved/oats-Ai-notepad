@@ -280,7 +280,7 @@ struct ModelManagerView: View {
             Text("Import local model folder (preview)")
                 .font(METypography.sectionHeading)
                 .foregroundStyle(MEColors.textPrimary)
-            Text("Install pre-downloaded Core ML or local weights from disk with zero internet access. MeetingEngine verifies SHA-256 hashes and rejects executable scripts.")
+            Text("Install pre-downloaded Core ML or local weights from disk with zero internet access. Oats AI-Notepad verifies SHA-256 hashes and rejects executable scripts.")
                 .font(METypography.rowPreview)
                 .foregroundStyle(MEColors.textSecondary)
 

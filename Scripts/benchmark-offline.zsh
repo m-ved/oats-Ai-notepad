@@ -31,7 +31,7 @@ xcodebuild -project MeetingEngine.xcodeproj -scheme MeetingEngine -configuration
     PRODUCT_BUNDLE_IDENTIFIER=local.meetingengine.offlineprobe build > "$out/build.log" || {
         tail -60 "$out/build.log"; exit 1
     }
-app="$dd/Build/Products/Release/MeetingEngine.app"
+app="$dd/Build/Products/Release/Oats AI-Notepad.app"
 # Create paths as plist values so shell metacharacters/XML in a path are harmless.
 ent="$out/Probe.entitlements"
 plutil -create xml1 "$ent"
@@ -45,14 +45,14 @@ codesign --verify --strict "$app"
 
 for model in openai_whisper-small openai_whisper-large-v3-v20240930_turbo_632MB; do
     echo "Starting sandboxed benchmark for $model"
-    "$app/Contents/MacOS/MeetingEngine" "$models" "$fixtures" "$model" > "$out/$model.log" 2>&1 || {
+    "$app/Contents/MacOS/Oats AI-Notepad" "$models" "$fixtures" "$model" > "$out/$model.log" 2>&1 || {
         tail -40 "$out/$model.log"; exit 1
     }
     sed -n 's/^MEETINGENGINE_OFFLINE_REPORT //p' "$out/$model.log" > "$out/$model.json"
     test -s "$out/$model.json"
 done
 echo "Checking the same Small model after process restart"
-"$app/Contents/MacOS/MeetingEngine" "$models" "$fixtures" openai_whisper-small --restart > "$out/restart.log" 2>&1 || {
+"$app/Contents/MacOS/Oats AI-Notepad" "$models" "$fixtures" openai_whisper-small --restart > "$out/restart.log" 2>&1 || {
     tail -40 "$out/restart.log"; exit 1
 }
 sed -n 's/^MEETINGENGINE_OFFLINE_REPORT //p' "$out/restart.log" > "$out/restart.json"

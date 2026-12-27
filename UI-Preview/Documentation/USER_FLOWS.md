@@ -1,4 +1,4 @@
-# User Flows — MeetingEngine UI Preview
+# User Flows — Oats AI-Notepad UI Preview
 
 ## Flow 1: Starting & Taking Notes in an Active Meeting
 1. From **Home** (or via **Meeting Detection Banner** / **Menu Bar** / `⇧⌘N`), click **Start new meeting**.

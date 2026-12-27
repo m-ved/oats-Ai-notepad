@@ -3,8 +3,8 @@
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
 <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-<key>CFBundleDisplayName</key><string>oats-Ai notepad</string>
-<key>CFBundleName</key><string>MeetingEngine</string>
+<key>CFBundleDisplayName</key><string>Oats AI-Notepad</string>
+<key>CFBundleName</key><string>Oats AI-Notepad</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleShortVersionString</key><string>0.1</string>

@@ -59,7 +59,7 @@ if CommandLine.arguments.contains("--status") {print(snapshot());exit(0)}
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
 let win = NSWindow(contentRect:NSRect(x:0,y:0,width:530,height:255),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
-win.title = "MeetingEngine  •  Endurance monitor"
+win.title = "Oats AI-Notepad  •  Endurance monitor"
 win.isReleasedWhenClosed = false
 func label(_ y:Int,_ height:Int,_ size:CGFloat)->NSTextField {
     let l = NSTextField(labelWithString:"")

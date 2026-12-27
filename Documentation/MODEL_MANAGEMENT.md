@@ -1,6 +1,6 @@
 # Local Model Management Architecture
 
-MeetingEngine stores and validates all speech recognition models locally under the user's Application Support directory. Models are **never** committed to Git, **never** bundled without verified redistribution rights, and **never** downloaded or loaded automatically without explicit user selection.
+Oats AI-Notepad stores and validates all speech recognition models locally under the user's Application Support directory. Models are **never** committed to Git, **never** bundled without verified redistribution rights, and **never** downloaded or loaded automatically without explicit user selection.
 
 ---
 

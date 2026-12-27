@@ -47,7 +47,7 @@ xcodebuild -project MeetingEngine.xcodeproj -scheme MeetingEngine -configuration
     }
 fi
 
-app="$derived/Build/Products/Release/MeetingEngine.app"
+app="$derived/Build/Products/Release/Oats AI-Notepad.app"
 ent="$bench/Reports/Probe.entitlements"
 plutil -create xml1 "$ent"
 plutil -insert com\\.apple\\.security\\.app-sandbox -bool YES "$ent"
@@ -66,7 +66,7 @@ run_model() {
     typeset model=$1
     typeset out="$bench/Reports/${model}${paced_flag:+-paced}.json"
     echo "Starting baseline for $model experiments=$experiments ${paced_flag}"
-    "$app/Contents/MacOS/MeetingEngine" "$models" "$bench" "$model" \
+    "$app/Contents/MacOS/Oats AI-Notepad" "$models" "$bench" "$model" \
         "$bench/Manifests/suite.json" "$out" --experiments "$experiments" --resume ${paced_flag} \
         > "$bench/Reports/${model}${paced_flag:+-paced}.log" 2>&1 || {
             tail -40 "$bench/Reports/${model}${paced_flag:+-paced}.log"; exit 1

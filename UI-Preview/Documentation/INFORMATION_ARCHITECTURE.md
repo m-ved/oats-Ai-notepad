@@ -1,4 +1,4 @@
-# Information Architecture — MeetingEngine UI Preview
+# Information Architecture — Oats AI-Notepad UI Preview
 
 ## 1. Structural Spatial Model
 
@@ -38,7 +38,7 @@ MeetingEngine follows a calm, predictable three-column macOS workspace where **c
 3. **System & Local Controls (Sidebar Footer + Window Chrome):**
    - Discreet local model status pill (`Local · Whisper Large V3 Turbo Compressed`) clicking directly into **Settings → AI Models**.
    - `Settings (⌘,)` modal with 7 logical categories: General, Audio, Transcription, AI Models, Privacy, Advanced, About.
-   - Isolated `MenuBarExtra` (`MeetingEngine UI Preview`) for ambient control without cluttering the Dock or interfering with the production app.
+   - Isolated `MenuBarExtra` (`Oats AI-Notepad UI Preview`) for ambient control without cluttering the Dock or interfering with the production app.
 
 ## 3. Progressive Disclosure Boundaries
 

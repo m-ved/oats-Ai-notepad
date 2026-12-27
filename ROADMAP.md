@@ -1,6 +1,6 @@
-# Meeting Engine roadmap
+# Oats AI-Notepad roadmap
 
-MeetingEngine is an **open-source, fully offline-first** native Swift/SwiftUI macOS assistant for Apple Silicon (M1+, including 8 GB models, macOS 14.2+). All core functionality runs locally without mandatory internet access, accounts, API keys, subscriptions, telemetry, cloud inference, Python, or Ollama.
+Oats AI-Notepad is an **open-source, fully offline-first** native Swift/SwiftUI macOS assistant for Apple Silicon (M1+, including 8 GB models, macOS 14.2+). All core functionality runs locally without mandatory internet access, accounts, API keys, subscriptions, telemetry, cloud inference, Python, or Ollama.
 
 | Milestone | Dependency | Acceptance | Progress |
 | --- | --- | --- | --- |

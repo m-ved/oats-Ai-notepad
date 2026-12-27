@@ -1,6 +1,6 @@
 # Transcription Benchmark Methodology
 
-MeetingEngine provides a provider-independent benchmark harness in [TranscriptionBenchmark.swift](../Sources/Transcription/TranscriptionBenchmark.swift) so all future local speech recognition engines (WhisperKit, FluidAudio/Parakeet, MLX Qwen3-ASR, whisper.cpp, Moonshine, and community providers) are evaluated on **identical local 16 kHz mono PCM16 audio fixtures** under reproducible conditions.
+Oats AI-Notepad provides a provider-independent benchmark harness in [TranscriptionBenchmark.swift](../Sources/Transcription/TranscriptionBenchmark.swift) so all future local speech recognition engines (WhisperKit, FluidAudio/Parakeet, MLX Qwen3-ASR, whisper.cpp, Moonshine, and community providers) are evaluated on **identical local 16 kHz mono PCM16 audio fixtures** under reproducible conditions.
 
 ---
 

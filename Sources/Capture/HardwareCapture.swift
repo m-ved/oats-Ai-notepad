@@ -792,7 +792,7 @@ private final class MicrophoneCaptureService {
 }
 
 final class SystemAudioCaptureService {
-    static let aggregateName = "MeetingEngine Private Tap"
+    static let aggregateName = "Oats AI-Notepad Private Tap"
     private var tap: AudioObjectID = 0
     private var aggregate: AudioObjectID = 0
     private var io: AudioDeviceIOProcID?
@@ -872,7 +872,7 @@ final class SystemAudioCaptureService {
 
         do {
             let description = CATapDescription(stereoMixdownOfProcesses: [process.objectID])
-            description.name = "MeetingEngine Selected Process"
+            description.name = "Oats AI-Notepad Selected Process"
             description.isPrivate = true
             if #available(macOS 26, *) { description.isProcessRestoreEnabled = false }
             description.muteBehavior = .unmuted

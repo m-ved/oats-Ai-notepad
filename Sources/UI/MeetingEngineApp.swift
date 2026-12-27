@@ -9,7 +9,7 @@ struct MeetingEngineApp: App {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
-        Window("oats-Ai notepad", id: "capture") {
+        Window("Oats AI-Notepad", id: "capture") {
             CaptureWindow(session: session)
                 .onAppear {
                     delegate.session = session
@@ -20,7 +20,7 @@ struct MeetingEngineApp: App {
         .windowResizability(.contentMinSize)
 
         MenuBarExtra {
-            Text("oats-Ai notepad · " + session.phase.rawValue)
+            Text("Oats AI-Notepad · " + session.phase.rawValue)
             if session.phase == .recording {
                 Button("Pause capture") { session.pause() }
             }
@@ -35,13 +35,13 @@ struct MeetingEngineApp: App {
                 openWindow(id: "capture")
                 NSApp.activate(ignoringOtherApps: true)
             }
-            Button("Quit Meeting Engine") { NSApp.terminate(nil) }
+            Button("Quit Oats AI-Notepad") { NSApp.terminate(nil) }
         } label: {
             if session.phase == .recording {
                 Label("Recording", systemImage: "record.circle.fill").labelStyle(.titleAndIcon)
             } else {
                 Image(systemName: session.phase == .paused ? "pause.circle" : "waveform.circle")
-                    .accessibilityLabel("Meeting Engine, " + session.phase.rawValue)
+                    .accessibilityLabel("Oats AI-Notepad, " + session.phase.rawValue)
             }
         }
     }

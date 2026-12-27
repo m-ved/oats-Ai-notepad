@@ -1,6 +1,6 @@
 # Model Compatibility, Hardware Adaptation & WhisperKit Evaluation
 
-This document records MeetingEngine's provisional hardware adaptation profiles and the Phase 0B.0 technical evaluation of **WhisperKit** (`argmaxinc/argmax-oss-swift`) and **`argmaxinc/whisperkit-coreml`** as the first planned reference provider (Phase 0B.1).
+This document records Oats AI-Notepad's provisional hardware adaptation profiles and the Phase 0B.0 technical evaluation of **WhisperKit** (`argmaxinc/argmax-oss-swift`) and **`argmaxinc/whisperkit-coreml`** as the first planned reference provider (Phase 0B.1).
 
 **Epistemic note:** Package metadata, model identifiers, and sizes below are publicly documented upstream values verified during Phase 0B.0 research. On-device M2 Pro / M1 8 GB RTF, WER, CPU, and peak RSS numbers for WhisperKit models were unmeasured at Phase 0B.0. The Phase 0B.1 evidence appears below and in BENCHMARKS.md.
 
@@ -8,7 +8,7 @@ This document records MeetingEngine's provisional hardware adaptation profiles a
 
 ## 1. Hardware Adaptation Profiles (`HardwareProfile.swift`)
 
-MeetingEngine targets Apple Silicon Macs generally (M1 and newer, macOS 14.2+), including entry-level 8 GB unified memory machines. Profile selection uses **measured physical memory (`ProcessInfo.physicalMemory`), live memory pressure, thermal state, and Low Power Mode** — **never** hardcoded chip marketing names (`M1`/`M2`/`M3`/`M4`).
+Oats AI-Notepad targets Apple Silicon Macs generally (M1 and newer, macOS 14.2+), including entry-level 8 GB unified memory machines. Profile selection uses **measured physical memory (`ProcessInfo.physicalMemory`), live memory pressure, thermal state, and Low Power Mode** — **never** hardcoded chip marketing names (`M1`/`M2`/`M3`/`M4`).
 
 | Profile | Unified Memory | Max Concurrent Inferences | Conservative Model RAM Budget | Intended Models |
 | --- | --- | ---: | ---: | --- |
@@ -28,8 +28,8 @@ MeetingEngine targets Apple Silicon Macs generally (M1 and newer, macOS 14.2+), 
 
 - **Official Swift Repository:** `https://github.com/argmaxinc/argmax-oss-swift` (supersedes/unifies legacy `argmaxinc/WhisperKit`, housing `WhisperKit`, `TTSKit`, and `SpeakerKit` plus umbrella product `ArgmaxOSS`).
 - **Official Core ML Model Repository:** `https://huggingface.co/argmaxinc/whisperkit-coreml`.
-- **Swift Package Manager:** Supports SPM integration (baseline `from: "0.9.0"`, newer unified releases `1.x` available via `argmax-oss-swift`). MeetingEngine will import only the narrow **`WhisperKit`** library product (not `ArgmaxOSS` umbrella) inside a dedicated provider adapter so the core architecture stays completely independent.
-- **macOS Deployment Target:** The pinned package supports macOS 13 or later, compatible with MeetingEngine's `MACOSX_DEPLOYMENT_TARGET = 14.2` and `arm64`-only build.
+- **Swift Package Manager:** Supports SPM integration (baseline `from: "0.9.0"`, newer unified releases `1.x` available via `argmax-oss-swift`). Oats AI-Notepad will import only the narrow **`WhisperKit`** library product (not `ArgmaxOSS` umbrella) inside a dedicated provider adapter so the core architecture stays completely independent.
+- **macOS Deployment Target:** The pinned package supports macOS 13 or later, compatible with Oats AI-Notepad's `MACOSX_DEPLOYMENT_TARGET = 14.2` and `arm64`-only build.
 - **Apple Silicon & Core ML:** Compiles Whisper's `MelSpectrogram.mlmodelc`, `AudioEncoder.mlmodelc`, and `TextDecoder.mlmodelc` to run natively on Core ML / Apple Neural Engine (ANE) + GPU/CPU.
 - **License:** **MIT License** for both `argmax-oss-swift` / WhisperKit code and OpenAI Whisper model weights (permissive, compatible with open-source distribution with attribution).
 - **Dependency footprint & transitive graph:** `argmax-oss-swift` vendors `swift-transformers` (`Hub` and `Tokenizers`) internally to avoid external SPM version conflicts. Exact binary size delta will be measured when added in Phase 0B.1.
@@ -62,11 +62,11 @@ MeetingEngine targets Apple Silicon Macs generally (M1 and newer, macOS 14.2+), 
 
 ### Redistribution Policy
 
-Although WhisperKit and Whisper weights are MIT-licensed, MeetingEngine will **not** bundle multi-hundred-megabyte weights inside the app binary or Git repository. Users import local model folders offline or opt into explicit on-demand downloads in a later milestone.
+Although WhisperKit and Whisper weights are MIT-licensed, Oats AI-Notepad will **not** bundle multi-hundred-megabyte weights inside the app binary or Git repository. Users import local model folders offline or opt into explicit on-demand downloads in a later milestone.
 
 ## Phase 0B.1 supported asset revisions
 
-The reference adapter links only the WhisperKit library from the official Argmax Swift package at 1.2.0 (revision `a2e6e622cb6d26dda8df9f3182bd72575432e655`). The package declares macOS 13 and Swift tools 5.10 in its base manifest. MeetingEngine keeps its arm64 macOS 14.2 deployment target.
+The reference adapter links only the WhisperKit library from the official Argmax Swift package at 1.2.0 (revision `a2e6e622cb6d26dda8df9f3182bd72575432e655`). The package declares macOS 13 and Swift tools 5.10 in its base manifest. Oats AI-Notepad keeps its arm64 macOS 14.2 deployment target.
 
 | Local variant | Bytes in verified compiled bundles | Tokenizer revision |
 | --- | ---: | --- |

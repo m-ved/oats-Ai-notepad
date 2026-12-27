@@ -22,7 +22,7 @@ struct MeetingEngineUIPreviewApp: App {
     }
 
     var body: some Scene {
-        Window("oats-Ai notepad UI Preview", id: "preview-workspace") {
+        Window("Oats AI-Notepad UI Preview", id: "preview-workspace") {
             RootWorkspaceView()
                 .environmentObject(store)
                 .preferredColorScheme(store.preferredColorScheme)
@@ -92,7 +92,7 @@ struct MeetingEngineUIPreviewApp: App {
             .preferredColorScheme(store.preferredColorScheme)
         } label: {
             Image(systemName: "doc.text.magnifyingglass")
-                .accessibilityLabel("oats-Ai notepad UI Preview")
+                .accessibilityLabel("Oats AI-Notepad UI Preview")
         }
         .menuBarExtraStyle(.window)
     }

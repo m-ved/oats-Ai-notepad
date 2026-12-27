@@ -16,7 +16,7 @@ xcodebuild -project MeetingEngine.xcodeproj -scheme MeetingEngine -configuration
   -clonedSourcePackagesDirPath "${MEETINGENGINE_PACKAGE_CACHE:-$PWD/DerivedData/SourcePackages}" \
   -disableAutomaticPackageResolution 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) ASR_OBSERVABILITY' \
   EXCLUDED_SOURCE_FILE_NAMES=MeetingEngineApp.swift ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
-app="$derived/Build/Products/Release/MeetingEngine.app"
+app="$derived/Build/Products/Release/Oats AI-Notepad.app"
 python3 - "$derived/probe.plist" "$models/" "$runpath/" <<'PY'
 import plistlib,sys
 with open(sys.argv[1], "xb") as f:
@@ -26,4 +26,4 @@ with open(sys.argv[1], "xb") as f:
 PY
 codesign --force --sign - --entitlements "$derived/probe.plist" "$app"
 codesign --verify --strict "$app"
-print "$app/Contents/MacOS/MeetingEngine"
+print "$app/Contents/MacOS/Oats AI-Notepad"

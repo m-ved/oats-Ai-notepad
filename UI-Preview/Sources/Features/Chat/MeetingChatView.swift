@@ -147,7 +147,7 @@ struct MeetingChatView: View {
                 VStack(alignment: .leading, spacing: MESpacing.xs) {
                     HStack(spacing: 6) {
                         MEBrandMark(size: 16)
-                        Text("oats-Ai notepad · Local")
+                        Text("Oats AI-Notepad · Local")
                             .font(METypography.micro)
                             .foregroundStyle(MEColors.textTertiary)
                         Spacer()

@@ -1,4 +1,4 @@
-# Screen Inventory — MeetingEngine UI Preview
+# Screen Inventory — Oats AI-Notepad UI Preview
 
 All 14 target screens are implemented as interactive SwiftUI views backed by in-memory synthetic data inside `UI-Preview/`.
 
@@ -16,5 +16,5 @@ All 14 target screens are implemented as interactive SwiftUI views backed by in-
 | **10** | **AI Model Manager** | `ModelManagerView.swift` | Plain-language tiers (Lightweight, Balanced, Quality), Whisper Small, Whisper Large V3 Turbo Compressed, Whisper Large V3 Turbo, Parakeet TDT 0.6B, Qwen3-ASR clearly tagged Supported / Experimental / Planned, storage bar, simulated download progress, offline local import sheet, remove confirmation, benchmark/path preview |
 | **11** | **Onboarding** | `OnboardingView.swift` | Focused 6-step flow (Welcome, Local Privacy, Model Selection, Audio Permissions Explainer, Sample Before/After Meeting, Ready) with Back/Continue/Skip, progress dots, zero real OS prompts |
 | **12** | **Floating Meeting Controls** | `FloatingMeetingPillView.swift` | Compact & expandable unobtrusive pill covering all 7 states (Idle, Meeting Detected, Recording, Paused, Processing, Completed, Error) with live preview state switcher, waveform, elapsed timer, Pause/Resume/Stop, Open Notes |
-| **13** | **Menu Bar Experience** | `MenuBarPreviewView.swift` | Distinct `MenuBarExtra` (`MeetingEngine UI Preview`) showing status, active simulated recording controls, Start New Meeting, New Blank Note, Recent Meetings, Open Preview, Settings, Quit Preview |
+| **13** | **Menu Bar Experience** | `MenuBarPreviewView.swift` | Distinct `MenuBarExtra` (`Oats AI-Notepad UI Preview`) showing status, active simulated recording controls, Start New Meeting, New Blank Note, Recent Meetings, Open Preview, Settings, Quit Preview |
 | **14** | **Meeting Detection Notification** | `MeetingDetectionBannerView.swift` | Compact in-app banner supporting all 5 states (Calendar starting, Unscheduled call, In progress, Missing mic permission, Model unavailable) with Take Notes, Choose Audio Source, and Dismiss |

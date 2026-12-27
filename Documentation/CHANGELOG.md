@@ -1,5 +1,8 @@
 # Changes
 
+## 2026-12-27 · Rebrand to Oats AI-Notepad
+
+Renamed user-facing product branding to **Oats AI-Notepad**. Application bundles are now `Oats AI-Notepad.app`, `Oats AI-Notepad UI Preview.app` and `Oats AI-Notepad Benchmark Monitor.app`. Bundle identifiers, Application Support paths, model folders, Xcode project names, schemes and the Swift module name `MeetingEngine` stay unchanged so existing recordings, models and permissions continue to work.
 
 ## 2026-12-26 · Phase 0B.1 local speech recognition
 
@@ -7,7 +10,7 @@ Added the pinned WhisperKit 1.2.0 adapter, verified local bundle and tokenizer r
 
 ## 2026-12-26 · Phase 0B.0 offline AI transcription architecture & open-source foundation
 
-Established MeetingEngine's open-source, 100% offline-first direction, recorded successful Phase 0A.2 physical AirPods Pro validation (`780f602`), and built the model-independent offline transcription architecture:
+Established Oats AI-Notepad's open-source, 100% offline-first direction, recorded successful Phase 0A.2 physical AirPods Pro validation (`780f602`), and built the model-independent offline transcription architecture:
 - Added `Sources/Transcription/` (9 files, 0 third-party dependencies, 0 bundled model weights):
   - `TranscriptionTypes.swift`: stream/speaker/language/capability/segment/word/result/error/discontinuity/chunk models.
   - `TranscriptionProvider.swift`: `TranscriptionProvider`, `TranscriptionSession`, `BatchTranscriptionEngine`, and `BatchTranscriptionSessionAdapter`.

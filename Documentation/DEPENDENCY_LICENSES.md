@@ -1,6 +1,6 @@
 # Dependency & Model License Audit
 
-The original code in oats-Ai notepad is licensed under the [MIT License](../LICENSE). Third-party dependencies and model weights retain their respective licenses.
+The original code in Oats AI-Notepad is licensed under the [MIT License](../LICENSE). Third-party dependencies and model weights retain their respective licenses.
 
 ## Current app and development packages
 

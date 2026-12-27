@@ -1,6 +1,6 @@
 # Transcription Provider Contributor Guide
 
-MeetingEngine is designed so contributors can add a new offline speech recognition provider **without modifying the Core Audio capture engine, ring buffer, or audio pipeline**.
+Oats AI-Notepad is designed so contributors can add a new offline speech recognition provider **without modifying the Core Audio capture engine, ring buffer, or audio pipeline**.
 
 ---
 

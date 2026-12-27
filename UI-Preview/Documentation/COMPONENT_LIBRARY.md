@@ -1,4 +1,4 @@
-# Component Library — MeetingEngine UI Preview
+# Component Library — Oats AI-Notepad UI Preview
 
 Reusable SwiftUI primitives under `Sources/DesignSystem/Components/MEComponents.swift` and feature components ensure visual consistency across all 14 screens.
 

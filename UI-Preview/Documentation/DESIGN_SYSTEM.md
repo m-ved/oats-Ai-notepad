@@ -1,4 +1,4 @@
-# Design System — MeetingEngine UI Preview
+# Design System — Oats AI-Notepad UI Preview
 
 All design tokens live under `Sources/DesignSystem/` and use native macOS adaptive `NSColor` / SwiftUI `Color` tokens, native SF Pro typography, SF Symbols, and a strict 4 pt spacing scale.
 

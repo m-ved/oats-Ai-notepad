@@ -1,8 +1,11 @@
-# oats-Ai notepad · Offline meeting transcription for macOS
+# Oats AI-Notepad
 
-Turn a conversation into a timestamped transcript on your Mac. oats-Ai notepad captures your microphone and a selected app separately, then runs Whisper locally on Apple Silicon. No meeting bot, account or API key required.
+An open-source, fully offline AI meeting notepad for macOS.
+Record, transcribe and organize meetings locally on Apple Silicon.
 
-[Explore the separate SwiftUI prototype](UI-Preview/README.md) · Screenshots show the earlier MeetingEngine branding and sample data.
+Turn a conversation into a timestamped transcript on your Mac. Oats AI-Notepad captures your microphone and a selected app separately, then runs Whisper locally on Apple Silicon. No meeting bot, account or API key required.
+
+[Explore the separate SwiftUI prototype](UI-Preview/README.md) · Screenshots show the isolated UI preview with sample data.
 
 **Developer preview** · macOS 14.2+ · Apple Silicon · SwiftUI + WhisperKit
 
@@ -12,7 +15,7 @@ Turn a conversation into a timestamped transcript on your Mac. oats-Ai notepad c
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="Documentation/Screenshots/15_home_dark.png">
-  <img src="Documentation/Screenshots/01_home_light.png" alt="oats-Ai notepad workspace preview with a meeting in progress, upcoming calls and recent notes organized by folder" width="100%">
+  <img src="Documentation/Screenshots/01_home_light.png" alt="Oats AI-Notepad workspace preview with a meeting in progress, upcoming calls and recent notes organized by folder" width="100%">
 </picture>
 
 *Design preview with fictional meetings. The current build opens a capture and transcription window. The workspace pictured here runs in a separate prototype.*
@@ -25,13 +28,15 @@ Turn a conversation into a timestamped transcript on your Mac. oats-Ai notepad c
 - **Keep the transcript you need.** Copy or export the finalized text. Save separate audio files and timing diagnostics only when you choose.
 - **Check recording quality.** Monitor both audio levels, dropped frames, timing gaps and resource use during a session.
 
+The production app currently opens a capture and transcription window. Home, notes, calendar, chat and enhanced-note screens live in the separate UI preview and are not yet production features.
+
 ## Quick start
 
 Use an Apple Silicon Mac running macOS 14.2 or later and a compatible Xcode installation. The first build may need internet access to resolve Swift packages. From the repository root, run
 
 ```sh
 Scripts/check.sh build
-open DerivedData/Build/Products/Release/MeetingEngine.app
+open "DerivedData/Build/Products/Release/Oats AI-Notepad.app"
 ```
 
 Alternatively, open `MeetingEngine.xcodeproj` in Xcode, select the **MeetingEngine** scheme and **My Mac**, then run.
@@ -52,7 +57,7 @@ Model weights and tokenizers are supplied separately. Choose one matching pair. 
 
 ¹ First-time Core ML preparation on the test M2 Pro. Allow several minutes for Turbo.
 
-Keep the original model folder name and all compiled bundles intact under `LocalModels/`. Place the matching tokenizer files in `LocalModels/tokenizers/whisper-small/` or `LocalModels/tokenizers/whisper-large-v3-turbo/`. Select the parent `LocalModels` folder in the app. oats-Ai notepad reads these files in place, so keep the folder available.
+Keep the original model folder name and all compiled bundles intact under `LocalModels/`. Place the matching tokenizer files in `LocalModels/tokenizers/whisper-small/` or `LocalModels/tokenizers/whisper-large-v3-turbo/`. Select the parent `LocalModels` folder in the app. Oats AI-Notepad reads these files in place, so keep the folder available.
 
 [Model compatibility](Documentation/MODEL_COMPATIBILITY.md) · [Offline requirements](Documentation/OFFLINE_REQUIREMENTS.md)
 
@@ -85,7 +90,7 @@ These screenshots show the separate SwiftUI prototype with sample data. Named sp
 
 **Check the selected process before recording.** Browser tabs can share an audio helper. Audio from other tabs using that helper may appear in the transcript.
 
-Without diagnostic saving, the in-app transcript stays in memory until you clear it, replace it or quit. With saving enabled, oats-Ai notepad writes separate WAVs, timing records and, when transcribing, `transcript.json` under `~/Library/Application Support/MeetingEngine/Sessions/`. Use **Reveal in Finder** or **Delete recording** to manage the saved session. Exported copies are separate.
+Without diagnostic saving, the in-app transcript stays in memory until you clear it, replace it or quit. With saving enabled, Oats AI-Notepad writes separate WAVs, timing records and, when transcribing, `transcript.json` under `~/Library/Application Support/MeetingEngine/Sessions/`. That folder name is retained so existing recordings stay in place. Use **Reveal in Finder** or **Delete recording** to manage the saved session. Exported copies are separate.
 
 Each WAV starts at its first accepted audio frame. Use the packet timeline to align recordings when the microphone and app start at different times.
 
@@ -102,4 +107,4 @@ python3 Scripts/measure-leakage.py self-test
 
 ## License
 
-oats-Ai notepad is available under the [MIT License](LICENSE). See [dependency licenses](Documentation/DEPENDENCY_LICENSES.md) for third-party terms.
+Oats AI-Notepad is available under the [MIT License](LICENSE). See [dependency licenses](Documentation/DEPENDENCY_LICENSES.md) for third-party terms.
