@@ -100,4 +100,6 @@ python3 Scripts/measure-leakage.py self-test
 
 [Architecture](Documentation/ARCHITECTURE.md) · [Transcription providers](Documentation/PROVIDER_GUIDE.md) · [Hardware tests](Documentation/TESTING.md) · [Known issues](Documentation/KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
 
-The project license is pending. See [dependency licenses](Documentation/DEPENDENCY_LICENSES.md) for third-party terms.
+## License
+
+oats-Ai notepad is available under the [MIT License](LICENSE). See [dependency licenses](Documentation/DEPENDENCY_LICENSES.md) for third-party terms.

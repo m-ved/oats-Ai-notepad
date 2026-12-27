@@ -1,6 +1,6 @@
 # Dependency & Model License Audit
 
-MeetingEngine is being prepared as an open-source macOS application. **No final project open-source license has been selected or applied yet** — license choice remains pending explicit discussion with the project owner.
+The original code in oats-Ai notepad is licensed under the [MIT License](../LICENSE). Third-party dependencies and model weights retain their respective licenses.
 
 ## Current app and development packages
 
