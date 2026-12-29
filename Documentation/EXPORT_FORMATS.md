@@ -1,0 +1,7 @@
+# Local exports
+
+In the editor, **Share** offers **Copy notes**, **Copy transcript**, **Export Markdown** and **Export plain text**. Each file export opens a native save panel. Cancelling the panel leaves disk contents alone. Files use UTF-8 and preserve the entered Unicode text, including Devanagari and mixed Hinglish.
+
+Both file formats contain the meeting title and notes. When a transcript is available, it follows the notes in source order with speaker labels. Microphone lines read "You" unless renamed. Application lines read "Application audio" until someone labels them, then use the chosen name, "Speaker 2" and so on, several names, or "Unknown speaker". Microphone lines that exactly repeat the application audio are left out, as they are on screen, and the export ends by saying how many. **Include repeated microphone lines** in the Share menu, **Show** on the meeting, or turning hiding off in Preferences exports every line. Markdown uses a level-one title and level-two section headings. Plain text uses unadorned headings. Dates and raw audio are outside both formats.
+
+**Include timestamps** controls the per-segment elapsed time in combined exports and transcript clipboard text. For example, a segment at 2.5 seconds begins with `[00:00:02.500]`. The preference persists locally. Clipboard actions replace the system clipboard. A user-initiated export can include the current in-memory transcript even when automatic transcript retention is off.

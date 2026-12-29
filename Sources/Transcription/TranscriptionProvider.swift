@@ -69,6 +69,8 @@ actor BatchTranscriptionSessionAdapter: TranscriptionSession {
     private var discontinuities: [AudioDiscontinuityReference] = []
     private var closed = false
     private var cancelled = false
+    private var abandonedSeconds: Double?
+    var unfinalizedAudioSeconds: Double? { abandonedSeconds ?? chunks.reduce(0) { $0 + $1.durationSeconds } }
 
     init(id: UUID = UUID(),
          configuration: TranscriptionConfiguration,
@@ -163,6 +165,7 @@ actor BatchTranscriptionSessionAdapter: TranscriptionSession {
             return result
         } catch {
             continuation.finish(throwing: error)
+            abandonedSeconds = audioDuration
             chunks.removeAll(keepingCapacity: false)
             bufferedBytes = 0
             throw error
@@ -171,6 +174,7 @@ actor BatchTranscriptionSessionAdapter: TranscriptionSession {
 
     func cancel() async {
         guard !closed else { return }
+        abandonedSeconds = unfinalizedAudioSeconds
         cancelled = true
         closed = true
         chunks.removeAll(keepingCapacity: false)

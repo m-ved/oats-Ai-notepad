@@ -53,6 +53,20 @@ enum LocalWhisperModels {
             guard var model = ModelRegistry.provisionalCatalog.first(where: { $0.id == assets.reference.id }) else {
                 throw TranscriptionError.modelNotFound(assets.reference.id)
             }
+            var bytes: UInt64 = 0
+            guard let files = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey]) else {
+                throw CocoaError(.fileReadUnknown)
+            }
+            for case let file as URL in files {
+                let values = try file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+                if values.isRegularFile == true { bytes += UInt64(values.fileSize ?? 0) }
+            }
+            if assets.tokenizer != url {
+                for name in assets.reference.tokenizerDigests.keys {
+                    bytes += UInt64(try assets.tokenizer.appendingPathComponent(name).resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0)
+                }
+            }
+            model.storageBytes = bytes
             model.location = url
             model.installStatus = .installed
             return model

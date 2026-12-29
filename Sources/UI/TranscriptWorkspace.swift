@@ -19,6 +19,8 @@ final class TranscriptWorkspace: ObservableObject {
     @Published private(set) var status = ""
     @Published private(set) var segments: [TranscriptionSegment] = []
     @Published private(set) var metrics = ""
+    var onProgress: (([TranscriptionSegment]) -> Void)?
+    var onFinalized: (([TranscriptionSegment]) -> Void)?
     private let manager = TranscriptionManager()
     private let provider: any TranscriptionProvider
     private let discover: @Sendable (URL) throws -> [TranscriptionModel]
@@ -33,6 +35,19 @@ final class TranscriptWorkspace: ObservableObject {
     private var sessionStart: Task<Bool, Never>?
     private var sessionEnd: Task<Void, Never>?
     private var scheduler: AudioChunkScheduler?
+    /// Kept after transcription stops, because capture can go on without it.
+    private var coverage: AudioChunkScheduler?
+
+    static let reportableGap = 0.5
+    /// The worse channel, since both usually miss the same stretch of the meeting.
+    var untranscribedSeconds: Double {
+        coverage?.allBackpressureMetrics().values.map(\.lostCoverageSeconds).max() ?? 0
+    }
+    static func gapDescription(_ seconds: Double) -> String? {
+        guard seconds >= reportableGap else { return nil }
+        let length = Duration.seconds(max(1, seconds.rounded())).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
+        return "About \(length) of audio was not transcribed."
+    }
     private var meeting: UUID?
     private var revision = -1
     private var loadGeneration = UUID()
@@ -41,18 +56,25 @@ final class TranscriptWorkspace: ObservableObject {
         !enabled || (!active && !finishing && !loading && loadedID != nil && loadedID == selectedID)
     }
 
-    func chooseFolder() {
-        guard !active, !loading, !finishing else { return }
+    var installedFolder: URL? { UserDefaults.standard.url(forKey: "userSelectedModelFolder") }
+
+    static func modelFolderPanel() -> NSOpenPanel {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = "Use folder"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        selectFolder(url)
+        return panel
     }
 
-    func selectFolder(_ url: URL) {
+    func chooseFolder() {
+        guard !active, !loading, !finishing else { return }
+        let panel = Self.modelFolderPanel()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        selectFolder(url, remember: true)
+    }
+
+    func selectFolder(_ url: URL, remember: Bool = false) {
         guard !active, !loading, !finishing else { return }
         let discover = self.discover
         loading = true
@@ -64,10 +86,17 @@ final class TranscriptWorkspace: ObservableObject {
                 guard !found.isEmpty else { throw TranscriptionError.modelNotFound("Select a supported model or its parent folder.") }
                 await manager.unloadActiveModel()
                 loadedID = nil
+                if remember { UserDefaults.standard.set(url, forKey: "userSelectedModelFolder") }
                 models = found
                 selectedID = found.first?.id
                 modelStatus = "Local files found. Select a model and click Load."
-            } catch { modelStatus = error.localizedDescription }
+            } catch {
+                if !Task.isCancelled {
+                    await manager.unloadActiveModel()
+                    models = []; selectedID = nil; loadedID = nil
+                }
+                modelStatus = error.localizedDescription
+            }
             loading = false
             operation = nil
         }
@@ -129,6 +158,7 @@ final class TranscriptWorkspace: ObservableObject {
         guard enabled, canBegin else { return nil }
         let queue = AudioChunkScheduler(chunkDurationSeconds: 0.25, maxBufferedChunksPerStream: 48)
         scheduler = queue
+        coverage = queue
         meeting = id
         active = true
         transcriptionPaused = false
@@ -147,24 +177,28 @@ final class TranscriptWorkspace: ObservableObject {
             }
         }
         poll = Task {
+            // New text shows within a quarter second. The counters below it change slowly.
+            var turn = 0
             while !Task.isCancelled, meeting == id {
-                await refresh(id)
-                try? await Task.sleep(nanoseconds: 750_000_000)
+                await refresh(id, counters: turn % 3 == 0)
+                turn += 1
+                try? await Task.sleep(nanoseconds: 250_000_000)
             }
         }
         return queue
     }
 
-    private func refresh(_ id: UUID) async {
+    private func refresh(_ id: UUID, counters: Bool = true) async {
         let snapshot = await manager.timelineSnapshot(ifChangedSince: revision)
+        guard counters else {
+            if meeting == id { show(snapshot, for: id) }
+            return
+        }
         let counters = await manager.backpressureMetrics()
         let latency = await manager.lastInferenceSeconds
         let errors = await manager.errorsByStream()
         guard meeting == id else { return }
-        if let snapshot, snapshot.meetingID == id {
-            segments = snapshot.segments
-            revision = snapshot.revisionCount
-        }
+        show(snapshot, for: id)
         let values = counters.values
         let queue = values.reduce(0) { $0 + $1.bufferedSeconds }
         let lost = values.reduce(0) { $0 + $1.lostCoverageSeconds }
@@ -172,6 +206,13 @@ final class TranscriptWorkspace: ObservableObject {
         if let latency { text += String(format: " · Last decode %.2f s", latency) }
         if text != metrics { metrics = text }
         if !errors.isEmpty { status = errors.sorted { $0.key.rawValue < $1.key.rawValue }.map { "\($0.key.displayName): \($0.value)" }.joined(separator: "\n") }
+    }
+
+    private func show(_ snapshot: TranscriptSnapshot?, for id: UUID) {
+        guard let snapshot, snapshot.meetingID == id else { return }
+        segments = snapshot.segments
+        onProgress?(segments)
+        revision = snapshot.revisionCount
     }
 
     func toggleRecognizerPause() -> Bool {
@@ -196,7 +237,9 @@ final class TranscriptWorkspace: ObservableObject {
             if started { _ = await manager.finishSession() }
             await refresh(id)
             guard meeting == id else { return }
-            if started, await manager.errorsByStream().isEmpty { status = "Transcript complete" }
+            if started, await manager.errorsByStream().isEmpty {
+                status = Self.gapDescription(untranscribedSeconds) ?? "Transcript complete"
+            }
             if let directory, started {
                 do {
                     let output = segments
@@ -206,6 +249,7 @@ final class TranscriptWorkspace: ObservableObject {
                     }.value
                 } catch { status = "Could not save the transcript: " + error.localizedDescription }
             }
+            onFinalized?(segments)
             poll?.cancel()
             scheduler = nil
             sessionStart = nil
@@ -233,22 +277,26 @@ final class TranscriptWorkspace: ObservableObject {
             await manager.cancelSession()
             if let id { await refresh(id) }
             await manager.unloadActiveModel()
+            onFinalized?(segments)
             active = false
             finishing = false
             meeting = nil
             scheduler = nil
             sessionStart = nil
             modelStatus = "Model unloaded due to memory pressure."
-            status = "Transcription stopped. Audio capture continues."
+            status = "Transcription stopped because memory ran low. Audio capture continues, but the rest of this meeting will not be transcribed."
             sessionEnd = nil
         }
     }
+
+    func clearDisplay() { segments = []; metrics = ""; status = ""; coverage = nil }
 
     func clear() {
         guard !active, !finishing else { return }
         segments = []
         metrics = ""
         status = ""
+        coverage = nil
         Task { await manager.clearCompletedTranscript() }
     }
 

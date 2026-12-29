@@ -233,7 +233,10 @@ actor TranscriptionManager {
             let chunkStream = scheduler.chunkStream(for: stream)
             let consumerTask = Task { [weak self] in
                 for await chunk in chunkStream {
-                    if Task.isCancelled { break }
+                    if Task.isCancelled {
+                        scheduler.recordLoss(for: stream, seconds: chunk.durationSeconds, chunks: 1)
+                        break
+                    }
                     for discont in chunk.discontinuities {
                         await timeline.recordDiscontinuity(discont)
                         await session.markDiscontinuity(discont)
@@ -401,8 +404,12 @@ actor TranscriptionManager {
         for (_, task) in consumerTasks {
             task.cancel()
         }
-        for (_, session) in activeSessions {
+        for (stream, session) in activeSessions {
             await session.cancel()
+            // A failed stream already reported what its decoder was holding.
+            if streamErrors[stream] == nil {
+                activeScheduler?.recordLoss(for: stream, seconds: await session.unfinalizedAudioSeconds ?? 0)
+            }
         }
         for (_, task) in eventTasks {
             task.cancel()

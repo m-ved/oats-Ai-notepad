@@ -9,7 +9,8 @@ private struct LocalTokenizer: WhisperTokenizer {
     let specialTokens: SpecialTokens
     let allLanguageTokens: Set<Int>
 
-    init(folder: URL) async throws {
+    /// `languages` limits what automatic detection may choose. Nil allows every language of the model.
+    init(folder: URL, languages: Set<String>? = nil) async throws {
         let local = try await AutoTokenizerWrapper.from(
             modelFolder: folder, hubApi: HubApiWrapper(downloadBase: folder, hfToken: "")
         )
@@ -26,7 +27,7 @@ private struct LocalTokenizer: WhisperTokenizer {
             startOfTranscriptToken: id("<|startoftranscript|>"), timeTokenBegin: id("<|0.00|>"),
             transcribeToken: id("<|transcribe|>"), translateToken: id("<|translate|>"), whitespaceToken: id("Ġ")
         )
-        allLanguageTokens = Set(Constants.languages.values.compactMap { code in
+        allLanguageTokens = Set(Constants.languages.values.filter { languages?.contains($0) ?? true }.compactMap { code in
             let name = "<|\(code)|>"
             guard let value = local.convertTokenToId(name), local.convertIdToToken(value) == name else { return nil }
             return value
@@ -72,6 +73,17 @@ actor WhisperKitProvider: TranscriptionProvider {
         c.supportsCancellation = true
         return c
     }()
+    /// A remainder shorter than this at the end of a window is not decoded a second time. Whisper
+    /// invents words for such slivers. Audio that was never read is always decoded once. A window
+    /// that ends at a pause leaves half a second to a second of quiet.
+    private let unreadTail: Float
+    /// Languages that automatic detection may choose from. Nil, the app's setting, allows all.
+    private let detectable: Set<String>?
+    init(unreadTail: Float = 1, detectable: Set<String>? = nil) {
+        self.unreadTail = unreadTail
+        self.detectable = detectable
+    }
+
     private(set) var loadedModelID: String?
     private(set) var loadingStage = "Unloaded"
     private var engine: WhisperKit?
@@ -118,7 +130,7 @@ actor WhisperKitProvider: TranscriptionProvider {
             try LocalWhisperModels.verify(assets)
             try check()
             loadingStage = "Loading local vocabulary"
-            let tokenizer = try await LocalTokenizer(folder: assets.tokenizer)
+            let tokenizer = try await LocalTokenizer(folder: assets.tokenizer, languages: detectable)
             try check()
             let config = WhisperKitConfig(
                 modelFolder: folder.path, tokenizerFolder: assets.tokenizer,
@@ -187,7 +199,7 @@ actor WhisperKitProvider: TranscriptionProvider {
         let language = configuration.language == .auto ? nil : String(configuration.language.code.prefix(while: { $0 != "-" }))
         let options = DecodingOptions(language: language, temperature: Float(configuration.decoding.temperature ?? 0),
                                       temperatureFallbackCount: 0, detectLanguage: language == nil,
-                                      skipSpecialTokens: true, wordTimestamps: false, windowClipTime: 0,
+                                      skipSpecialTokens: true, wordTimestamps: false, windowClipTime: unreadTail,
                                       suppressBlank: true, concurrentWorkerCount: 1)
         // Every window is independent. No audio or text prompt is retained between sources.
         let results = try await engine.transcribe(audioArray: samples, decodeOptions: options)
@@ -207,6 +219,34 @@ actor WhisperKitProvider: TranscriptionProvider {
     static func speechText(_ raw: String) -> String? {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, text != "[BLANK_AUDIO]" else { return nil }
-        return text
+        return withoutLoops(text)
+    }
+
+    /// The model sometimes gets stuck and writes the same words until its limit. A phrase of up to eight
+    /// words that comes six times or more in a row is kept once. Numbers are left alone.
+    static func withoutLoops(_ text: String) -> String {
+        let words = text.split(separator: " ")
+        guard words.count >= 6 else { return text }
+        let plain = words.map { $0.lowercased().trimmingCharacters(in: .punctuationCharacters) }
+        var kept: [Substring] = [], i = 0, found = false
+        while i < words.count {
+            var end = i + 1
+            for size in 1...8 where i + size * 6 <= words.count {
+                var next = i + size
+                while next + size <= words.count, plain[next..<(next + size)] == plain[i..<(i + size)] { next += size }
+                guard next - i >= size * 6, plain[i..<(i + size)].contains(where: { $0.contains(where: \.isLetter) }) else { continue }
+                // The last round is often cut off in the middle of the phrase.
+                var rest = 0
+                while next + rest < words.count, rest < size, plain[next + rest] == plain[i + rest] { rest += 1 }
+                if next + rest == words.count { next += rest }
+                kept += words[i..<(i + size)]
+                end = next
+                found = true
+                break
+            }
+            if end == i + 1 { kept.append(words[i]) }
+            i = end
+        }
+        return found ? kept.joined(separator: " ") : text
     }
 }

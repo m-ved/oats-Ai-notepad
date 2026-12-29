@@ -157,9 +157,19 @@ final class BoundedAudioChunkChannel: @unchecked Sendable {
         finish()
     }
 
+    /// Audio the transcriber will never see. `chunks` is zero for audio not yet cut into chunks.
+    func recordLoss(seconds: Double, chunks: Int = 0) {
+        lock.withLock { state in
+            state.lostCoverageSeconds += seconds
+            state.dropped += chunks
+        }
+    }
+
     func cancelAndClear() {
         let waiters: [CheckedContinuation<AudioChunk?, Never>] = lock.withLock { state in
             state.finished = true
+            state.dropped += state.queue.count
+            state.lostCoverageSeconds += state.bufferedSeconds
             state.queue.removeAll(keepingCapacity: false)
             state.bufferedSeconds = 0
             let pending = state.waiters
@@ -212,6 +222,8 @@ final class AudioChunkScheduler: @unchecked Sendable {
         var accumulators: [TranscriptionSourceStream: StreamAccumulator]
         var paused = false
         var closed = false
+        /// Closed by cancel() while capture may continue. Later audio is counted as lost.
+        var cancelled = false
     }
 
     let chunkDurationSeconds: TimeInterval
@@ -282,6 +294,10 @@ final class AudioChunkScheduler: @unchecked Sendable {
                      sampleTime: Double? = nil,
                      flags: [String] = []) {
         guard frameCount > 0, pcm16Data.count >= frameCount * 2 else { return }
+        if lock.withLock({ $0.cancelled && !$0.paused }) {
+            channels[stream]?.recordLoss(seconds: Double(frameCount) / AudioChunk.expectedSampleRate)
+            return
+        }
         let emitted: [AudioChunk] = lock.withLock { state in
             guard !state.closed, !state.paused else { return [] }
             if state.sessionAnchorHost == nil, hostTime != 0 {
@@ -352,8 +368,8 @@ final class AudioChunkScheduler: @unchecked Sendable {
     /// Flushes partial chunks on pause/boundary and records a discontinuity marker for downstream consumers.
     func markBoundary(_ reason: String, hostTime: UInt64 = mach_absolute_time(), pause: Bool = false) {
         let flushed: [(TranscriptionSourceStream, AudioChunk)] = lock.withLock { state in
+            if pause, !state.closed || state.cancelled { state.paused = true }
             guard !state.closed else { return [] }
-            if pause { state.paused = true }
             var results: [(TranscriptionSourceStream, AudioChunk)] = []
             for stream in TranscriptionSourceStream.allCases {
                 var acc = state.accumulators[stream]!
@@ -387,7 +403,7 @@ final class AudioChunkScheduler: @unchecked Sendable {
 
     func resume() {
         lock.withLock { state in
-            guard !state.closed else { return }
+            guard !state.closed || state.cancelled else { return }
             state.paused = false
         }
     }
@@ -415,22 +431,31 @@ final class AudioChunkScheduler: @unchecked Sendable {
         }
     }
 
-    /// Immediately cancels and discards buffered chunks without blocking.
+    /// Immediately cancels and discards buffered chunks without blocking. The discarded audio,
+    /// and any still captured afterwards, counts as lost coverage.
     func cancel() {
-        lock.withLock { state in
+        let partial: [TranscriptionSourceStream: Int] = lock.withLock { state in
+            if !state.closed { state.cancelled = true }
             state.closed = true
+            let frames = state.accumulators.mapValues(\.frameCount)
             for stream in TranscriptionSourceStream.allCases {
                 state.accumulators[stream]?.pcmBytes.removeAll(keepingCapacity: false)
                 state.accumulators[stream]?.frameCount = 0
             }
+            return frames
         }
-        for channel in channels.values {
+        for (stream, channel) in channels {
+            channel.recordLoss(seconds: Double(partial[stream] ?? 0) / AudioChunk.expectedSampleRate)
             channel.cancelAndClear()
         }
     }
 
     func markDecoderFailed(for stream: TranscriptionSourceStream, unfinalizedSeconds: Double) {
         channels[stream]?.markDecoderFailed(unfinalizedSeconds: unfinalizedSeconds)
+    }
+
+    func recordLoss(for stream: TranscriptionSourceStream, seconds: Double, chunks: Int = 0) {
+        channels[stream]?.recordLoss(seconds: seconds, chunks: chunks)
     }
 
     func backpressureMetrics(for stream: TranscriptionSourceStream) -> AudioBackpressureMetrics {

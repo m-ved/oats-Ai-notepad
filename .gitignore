@@ -46,3 +46,15 @@ performance_metrics.json
 events.json
 research/
 Benchmarks/Reports/
+/Benchmarks/*/
+!/Benchmarks/Configurations/
+!/Benchmarks/Manifests/
+!/Benchmarks/History/
+.cursor/
+.claude/
+CLAUDE.md
+*.aif
+*.caf
+*.opus
+*.webm
+*.mlpackage/

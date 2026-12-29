@@ -156,10 +156,13 @@ private final class RingBackedCapture: CaptureSource {
 final class SessionTests: XCTestCase {
     private func fixture(_ status: AVAuthorizationStatus, capture: CaptureSource, transcript: TranscriptWorkspace? = nil,
                          request: @escaping () async -> Bool = { false }) -> SessionController {
+        let inputs = [InputChoice(id: 1, name: "Fixture")]
+        let apps = [AppChoice(id: 2, name: "Fixture app", objectID: 3)]
         let session = SessionController(permissions: PermissionManager(status: { status }, request: request),
-                                       hardware: capture, monitor: false, transcript: transcript)
-        session.inputs = [InputChoice(id: 1, name: "Fixture")]
-        session.applications = [AppChoice(id: 2, name: "Fixture app", objectID: 3)]
+                                       hardware: capture, monitor: false, transcript: transcript,
+                                       listInputs: { inputs }, listApplications: { apps })
+        session.inputs = inputs
+        session.applications = apps
         session.input = 1
         session.process = 2
         return session
@@ -313,6 +316,102 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(summary.telemetry.cpuMeanPercent, 4.2)
         XCTAssertEqual(summary.telemetry.cpuPeakPercent, 7.5)
         XCTAssertEqual(summary.telemetry.footprintPeakMB, 54.0)
+    }
+
+    func testRapidRepeatedCaptureEndsWithCleanMeetingJournals() async throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = MeetingLibraryStore(library: NoteLibrary(folder: root))
+        let capture = SyntheticCapture()
+        let session = fixture(.authorized, capture: capture)
+        store.connect(session)
+        for _ in 0..<5 {
+            store.create(meeting: true)
+            session.consent = true
+            session.start()
+            session.start()
+            try await waitFor(.recording, session)
+            session.pause()
+            session.resume()
+            try await waitFor(.recording, session)
+            session.stop()
+            session.stop()
+            try await waitFor(.completed, session)
+        }
+        XCTAssertEqual(capture.starts, 10)
+        let reopened = MeetingLibraryStore(library: NoteLibrary(folder: root))
+        XCTAssertEqual(reopened.notes.count, 5)
+        XCTAssertTrue(reopened.recovered.isEmpty)
+        XCTAssertTrue(reopened.notes.allSatisfy { $0.transcript == nil })
+    }
+
+    func testFinalTranscriptFollowsCaptureOwnerAndRetentionChoice() async throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let library = NoteLibrary(folder: root)
+        let store = MeetingLibraryStore(library: library)
+        let provider = TestOnlyStreamingProvider(id: "whisperkit")
+        var model = try XCTUnwrap(ModelRegistry.provisionalCatalog.first { $0.providerID == provider.id })
+        model.installStatus = .installed
+        model.location = root
+        let selected = model
+        let workspace = TranscriptWorkspace(provider: provider, discover: { _ in [selected] })
+        let session = fixture(.authorized, capture: RingBackedCapture(), transcript: workspace)
+        store.connect(session)
+        workspace.enabled = true
+        workspace.selectFolder(root)
+        while workspace.loading { try await Task.sleep(for: .milliseconds(5)) }
+        workspace.load()
+        while workspace.loading { try await Task.sleep(for: .milliseconds(5)) }
+        guard workspace.canBegin else { return XCTFail(workspace.modelStatus) }
+        for retain in [true, false] {
+            let owner = store.create(meeting: true)
+            session.consent = true
+            session.retainTranscript = retain
+            session.start()
+            session.start()
+            try await waitFor(.recording, session)
+            let other = store.create(meeting: false)
+            store.edit(other) { $0.body = "Separate draft" }
+            for _ in 0..<400 where !workspace.segments.contains(where: { $0.isFinal }) {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            let journal = library.journal(owner)
+            if retain {
+                for _ in 0..<100 {
+                    let names = try FileManager.default.contentsOfDirectory(atPath: journal.path)
+                    if names.contains(where: { $0.hasSuffix(".segment") }) { break }
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+            }
+            let incremental = try FileManager.default.contentsOfDirectory(atPath: journal.path).filter { $0.hasSuffix(".segment") }
+            XCTAssertEqual(incremental.isEmpty, !retain)
+            if retain {
+                store.selected = owner
+                try WorkspaceVisualTests.captureActive(session, store: store)
+                store.selected = other
+            }
+            session.pause()
+            XCTAssertEqual(session.phase, .paused)
+            session.resume()
+            try await waitFor(.recording, session)
+            session.stop()
+            try await waitFor(.completed, session)
+            await workspace.awaitFinalization()
+            let saved = try library.load()
+            let completed = try XCTUnwrap(saved.first { $0.id == owner })
+            XCTAssertGreaterThan(completed.duration ?? 0, 0)
+            XCTAssertFalse(workspace.segments.isEmpty)
+            if retain {
+                XCTAssertEqual(completed.transcript, workspace.segments.filter(\.isFinal))
+                XCTAssertFalse(completed.transcript?.isEmpty ?? true)
+            } else { XCTAssertNil(completed.transcript) }
+            XCTAssertNil(session.directory)
+            XCTAssertNil(saved.first { $0.id == other }?.transcript)
+            XCTAssertEqual(store.captureNote, owner)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: journal.path))
+        }
     }
 
     func testAudioCompletesWhenOneLiveDecoderFails() async throws {

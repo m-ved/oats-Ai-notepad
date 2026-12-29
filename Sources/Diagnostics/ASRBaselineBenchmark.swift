@@ -106,7 +106,7 @@ private enum ASRBaselineBenchmark {
     static func run() async throws {
         let args = CommandLine.arguments
         guard args.count >= 6 else {
-            throw ProbeError("Usage: MeetingEngine <modelRoot> <benchmarkRoot> <modelFolder> <manifest> <outputJSON> [--experiments A,B] [--paced] [--resume]")
+            throw ProbeError("Usage: OatsAINotepad <modelRoot> <benchmarkRoot> <modelFolder> <manifest> <outputJSON> [--experiments A,B] [--paced] [--resume]")
         }
         let modelRoot = URL(fileURLWithPath: args[1], isDirectory: true)
         let benchRoot = URL(fileURLWithPath: args[2], isDirectory: true)

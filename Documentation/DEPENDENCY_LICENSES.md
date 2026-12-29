@@ -4,10 +4,10 @@ The original code in Oats AI-Notepad is licensed under the [MIT License](../LICE
 
 ## Current app and development packages
 
-| Component | Phase 0B.1 use | Attribution |
+| Component | Use | Attribution |
 | --- | --- | --- |
 | Apple platform frameworks | System frameworks including Core ML, Accelerate and Core Audio | Supplied by macOS and its SDK. |
-| Argmax OSS Swift 1.2.0 | SPM resolves revision `a2e6e622cb6d26dda8df9f3182bd72575432e655`. The app links the WhisperKit product and its ArgmaxCore dependency. | Retain the MIT copyright and permission notice. ArgmaxCore incorporates modified Apache-2.0 code from Hugging Face's swift-transformers. Preserve Argmax's NOTICES, which includes the Hugging Face attribution, modification notice and Apache license text. [MIT](https://github.com/argmaxinc/argmax-oss-swift/blob/v1.2.0/LICENSE) · [NOTICES](https://github.com/argmaxinc/argmax-oss-swift/blob/v1.2.0/NOTICES) |
+| Argmax OSS Swift 1.2.0 | SPM resolves revision `a2e6e622cb6d26dda8df9f3182bd72575432e655`. The app links WhisperKit, SpeakerKit and their ArgmaxCore dependency. | Retain the MIT copyright and permission notice. ArgmaxCore incorporates modified Apache-2.0 code from Hugging Face's swift-transformers. Preserve Argmax's NOTICES, which includes the Hugging Face attribution, modification notice and Apache license text. [MIT](https://github.com/argmaxinc/argmax-oss-swift/blob/v1.2.0/LICENSE) · [NOTICES](https://github.com/argmaxinc/argmax-oss-swift/blob/v1.2.0/NOTICES) |
 | swift-argument-parser 1.8.2 | SwiftPM resolves this for Argmax CLI development products. WhisperKit and ArgmaxCore do not depend on the CLI target. | [Upstream license](https://github.com/apple/swift-argument-parser/blob/1.8.2/LICENSE.txt) |
 | User-selected model and tokenizer files | Large V3 Turbo and Small multilingual, read in place from local storage | The Argmax Core ML conversion card declares MIT. The OpenAI Hugging Face repositories that supply separate tokenizer assets declare Apache-2.0 for Small and MIT for Turbo. Check the origin and terms of the exact files before redistribution. The app and repository contain no weights or tokenizer data. [Core ML card](https://huggingface.co/argmaxinc/whisperkit-coreml) · [Small](https://huggingface.co/openai/whisper-small) · [Turbo](https://huggingface.co/openai/whisper-large-v3-turbo) |
 

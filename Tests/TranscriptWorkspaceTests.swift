@@ -45,6 +45,29 @@ final class TranscriptWorkspaceTests: XCTestCase {
         XCTAssertNil(workspace.loadedID)
     }
 
+    func testMemoryPressureLeavesACountOfUntranscribedAudio() async throws {
+        let folder = FileManager.default.temporaryDirectory
+        var model = try XCTUnwrap(ModelRegistry.provisionalCatalog.first { $0.providerID == "whisperkit" })
+        model.location = folder
+        model.installStatus = .installed
+        let local = model
+        let workspace = TranscriptWorkspace(provider: TestOnlyStreamingProvider(id: local.providerID), discover: { _ in [local] })
+        workspace.enabled = true
+        workspace.selectFolder(folder)
+        try await waitUntil { !workspace.loading }
+        workspace.load()
+        try await waitUntil { !workspace.loading }
+        let scheduler = try XCTUnwrap(workspace.begin(UUID()))
+        workspace.criticalMemoryPressure()
+        try await waitUntil { !workspace.active }
+        XCTAssertTrue(workspace.status.contains("memory ran low"), workspace.status)
+        // The recorder keeps feeding the scheduler it was given.
+        scheduler.ingestPCM16(stream: .application, pcm16Data: Data(count: 96_000), frameCount: 48_000, hostTime: 1)
+        XCTAssertEqual(workspace.untranscribedSeconds, 3, accuracy: 1e-6)
+        workspace.clearDisplay()
+        XCTAssertEqual(workspace.untranscribedSeconds, 0)
+    }
+
     private func waitUntil(_ predicate: () -> Bool) async throws {
         for _ in 0..<300 {
             if predicate() { return }

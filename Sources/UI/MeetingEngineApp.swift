@@ -5,19 +5,54 @@ import SwiftUI
 @MainActor
 struct MeetingEngineApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @StateObject private var session = SessionController()
+    @StateObject private var session: SessionController
+    private let library: MeetingLibraryStore
+    private let hostedTest: Bool
+    init() {
+        let testing = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil ||
+            ProcessInfo.processInfo.environment["XCTestBundlePath"] != nil || NSClassFromString("XCTestCase") != nil
+        hostedTest = testing
+        _session = StateObject(wrappedValue: SessionController(monitor: !testing))
+        library = testing ? MeetingLibraryStore(library: NoteLibrary(folder: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString))) : MeetingLibraryStore()
+    }
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
         Window("Oats AI-Notepad", id: "capture") {
-            CaptureWindow(session: session)
+            MeetingWorkspace(session: session, store: library, firstLaunch: !hostedTest)
                 .onAppear {
                     delegate.session = session
-                    session.refresh()
+                    delegate.library = library
+                    delegate.reopenLibrary = {
+                        openWindow(id: "capture")
+                        NSApp.activate(ignoringOtherApps: true)
+                    }
+                    library.connect(session)
+                    if !hostedTest { session.refresh() }
                 }
         }
-        .defaultSize(width: 820, height: 780)
+        .defaultSize(width: 1220, height: 820)
         .windowResizability(.contentMinSize)
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Preferences…") {
+                    openWindow(id: "capture")
+                    DispatchQueue.main.async { NotificationCenter.default.post(name: .oatsPreferences, object: nil) }
+                }.keyboardShortcut(",")
+            }
+            CommandMenu("Notebook") {
+                Button("Search library") {
+                    openWindow(id: "capture")
+                    DispatchQueue.main.async { NotificationCenter.default.post(name: .oatsFind, object: nil) }
+                }.keyboardShortcut("k")
+                Button("Toggle meeting panel") {
+                    NotificationCenter.default.post(name: .oatsMeetingPanel, object: nil)
+                }.keyboardShortcut("\\")
+                if !session.phase.canStart {
+                    Button("Float recording controls") { RecordingControlsPanel.shared.show(session) }
+                }
+            }
+        }
 
         MenuBarExtra {
             Text("Oats AI-Notepad · " + session.phase.rawValue)
@@ -48,26 +83,35 @@ struct MeetingEngineApp: App {
 }
 
 @MainActor
-private final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var session: SessionController?
 
+    weak var library: MeetingLibraryStore?
+    var reopenLibrary: (() -> Void)?
     private var waitingForTranscript = false
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let session, session.transcript.active else { return .terminateNow }
+        guard library?.flush(requested: true) != false else {
+            reopenLibrary?()
+            return .terminateCancel
+        }
+        guard let session, !session.phase.canStart || session.transcript.active else { return .terminateNow }
         if !waitingForTranscript {
             waitingForTranscript = true
             session.shutdown()
             Task {
                 await session.transcript.awaitFinalization()
-                sender.reply(toApplicationShouldTerminate: true)
+                waitingForTranscript = false
+                let saved = library?.flush(requested: true) != false
+                if !saved { reopenLibrary?() }
+                sender.reply(toApplicationShouldTerminate: saved)
             }
         }
         return .terminateLater
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        session?.shutdown()
+        if !waitingForTranscript, session?.phase.canStart == true { session?.shutdown() }
     }
 }
 
@@ -76,10 +120,12 @@ extension SessionPhase {
 }
 
 @MainActor
-private struct CaptureWindow: View {
+struct CaptureWindow: View {
     @ObservedObject var session: SessionController
-    @State private var showPermissions = false
-    @State private var confirmDeletion = false
+    var developer = true
+    var showTranscript = true
+    @ViewState private var showPermissions = false
+    @ViewState private var confirmDeletion = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -87,7 +133,7 @@ private struct CaptureWindow: View {
                 VStack(alignment: .leading, spacing: 20) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Audio capture").font(.largeTitle.weight(.semibold))
+                            Text(developer ? "Audio capture" : (session.phase.canStart ? "Meeting setup" : "Live transcript")).font(.largeTitle.weight(.semibold))
                             Label(session.phase.rawValue, systemImage: statusSymbol)
                                 .foregroundStyle(session.phase == .recording ? Color.red : Color.secondary)
                                 .font(.headline)
@@ -96,17 +142,18 @@ private struct CaptureWindow: View {
                         ElapsedReadout(clock: session.clock)
                     }
                     Divider()
-                    sourceSettings
-                    LiveSignalsSection(live: session.live)
-                    diagnostics
+                    if developer || session.phase.canStart { sourceSettings }
+                    if developer { LiveSignalsSection(live: session.live) }
+                    else if !session.phase.canStart { MeetingLevels(live: session.live) }
+                    if developer { diagnostics }
                     Divider()
                     TranscriptSection(workspace: session.transcript, configurable: session.phase.canStart,
-                                      recording: session.phase == .recording, togglePause: session.toggleTranscriptionPause)
-                    if let summary = session.lastSummary, session.phase.canStart,
+                                      recording: session.phase == .recording, togglePause: session.toggleTranscriptionPause, showTranscript: showTranscript, livePresentation: !developer && !session.phase.canStart)
+                    if developer, let summary = session.lastSummary, session.phase.canStart,
                        summary.activeSeconds > 0 || summary.mic.inputFrames > 0 || summary.system.inputFrames > 0 {
                         SessionSummarySection(summary: summary)
                     }
-                    permissions
+                    if developer || session.phase.canStart { permissions }
                     if session.directory != nil && session.phase.canStart {
                         HStack {
                             Button("Reveal in Finder", systemImage: "folder") { session.reveal() }
@@ -122,7 +169,7 @@ private struct CaptureWindow: View {
             Divider()
             controls
         }
-        .frame(minWidth: 520, minHeight: 480)
+        .frame(minWidth: developer ? 480 : 320, minHeight: developer ? 480 : 300)
         .alert("Delete this diagnostic recording?", isPresented: $confirmDeletion) {
             Button("Cancel", role: .cancel) {}
             Button("Delete recording", role: .destructive) { session.deleteRecording() }
@@ -219,7 +266,8 @@ private struct CaptureWindow: View {
             }
             if session.phase.canStart {
                 Toggle("I have consent from all participants to capture this audio.", isOn: $session.consent)
-                Toggle("Save audio, diagnostics and enabled transcript on this Mac", isOn: $session.save)
+                Toggle("Keep raw audio and diagnostics", isOn: $session.save)
+                Toggle("Save final transcript with this meeting", isOn: $session.retainTranscript)
             }
             HStack {
                 Spacer()
@@ -263,6 +311,27 @@ private struct ElapsedReadout: View {
         Text(clock.formatted)
             .font(.system(.title, design: .monospaced).weight(.light))
             .accessibilityLabel("Elapsed capture time " + clock.formatted)
+    }
+}
+
+@MainActor
+struct MeetingLevels: View {
+    @ObservedObject var live: LiveCaptureState
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            level("Microphone", live.signals.mic, color: MEColors.accent)
+            level("Application audio", live.signals.system, color: MEColors.info)
+        }
+    }
+
+    private func level(_ name: String, _ reading: StreamReading, color: Color) -> some View {
+        let db = 20 * log10(max(reading.rms, 0.000001))
+        return HStack {
+            Text(name).frame(width: 108, alignment: .leading)
+            ProgressView(value: min(1, max(0, (db + 60) / 60))).tint(color)
+            Text(reading.rms > 0 ? String(format: "%.0f dBFS", db) : "Silent")
+                .font(.caption.monospacedDigit()).frame(width: 58, alignment: .trailing)
+        }
     }
 }
 

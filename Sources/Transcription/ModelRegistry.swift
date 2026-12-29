@@ -41,7 +41,7 @@ struct TranscriptionModel: Identifiable, Equatable, Codable, Sendable {
     let providerID: String
     let version: String
     let supportedLanguages: [TranscriptionLanguage]
-    let storageBytes: UInt64
+    var storageBytes: UInt64
     let recommendedMemoryBytes: UInt64
     var location: URL?
     var installStatus: ModelInstallStatus

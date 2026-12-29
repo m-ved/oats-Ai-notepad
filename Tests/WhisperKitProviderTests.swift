@@ -10,6 +10,19 @@ final class WhisperKitProviderTests: XCTestCase {
         XCTAssertEqual(WhisperKitProvider.speechText("It reads [BLANK_AUDIO]."), "It reads [BLANK_AUDIO].")
     }
 
+    func testRepetitionLoopsAreKeptOnce() {
+        func fixed(_ text: String) -> String { WhisperKitProvider.withoutLoops(text) }
+        XCTAssertEqual(fixed("दन, " + String(repeating: "जाएगा, ", count: 23)), "दन, जाएगा,")
+        XCTAssertEqual(fixed("I have to write down the line" + String(repeating: " of the line", count: 40) + " of the"), "I have to write down the line of")
+        XCTAssertEqual(fixed(String(repeating: "Thank you. ", count: 8) + "We start now."), "Thank you. We start now.")
+        // People repeat themselves too.
+        for text in ["No, no, no, no, no.", "It is very, very, very good", "we should not not release this", "5 5 5 5 5 5 5 5", "", "okay",
+                     "We should NOT release this on Friday, and we should not release it on Monday either."] {
+            XCTAssertEqual(fixed(text), text)
+        }
+        XCTAssertEqual(WhisperKitProvider.speechText(" go go go go go go go now "), "go now")
+    }
+
     private var root: URL!
 
     override func setUpWithError() throws {

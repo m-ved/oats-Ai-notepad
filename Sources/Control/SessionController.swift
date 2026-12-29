@@ -56,6 +56,15 @@ final class SessionController: ObservableObject {
     @Published var process: Int32?
     @Published var consent = false
     @Published var save = false
+    @Published private(set) var finalizingTranscript = false
+    @Published var retainTranscript = false
+    private(set) var keepCurrentTranscript = false
+    private(set) var closingCaptureJournal = false
+    var onCaptureClosed: (() -> Void)?
+    var onCaptureBegin: (() -> Void)?
+    var onCriticalMemory: (() -> Void)?
+    var onRecordingDeleted: ((UUID) -> Void)?
+    var onDuration: ((Double) -> Void)?
     @Published var phase = SessionPhase.idle
     @Published var message = ""
     @Published var micPermission = "Unchecked"
@@ -82,6 +91,8 @@ final class SessionController: ObservableObject {
 
     private let queue = DispatchQueue(label: "local.meetingengine.processing", qos: .userInitiated)
     private let worker: RecordingWorker
+    private let listInputs: () -> [InputChoice]
+    private let listApplications: () -> [AppChoice]
     private let permissions: PermissionManager
     private var memoryPressure: DispatchSourceMemoryPressure?
     private var constrained = false
@@ -97,15 +108,25 @@ final class SessionController: ObservableObject {
     private var lastPermission: AVAuthorizationStatus { permissions.status() }
 
     init(permissions: PermissionManager = PermissionManager(), hardware: CaptureSource = HardwareCapture(), monitor: Bool = true,
-         transcript: TranscriptWorkspace? = nil) {
+         transcript: TranscriptWorkspace? = nil,
+         listInputs: @escaping () -> [InputChoice] = CaptureDevices.inputs,
+         listApplications: @escaping () -> [AppChoice] = CaptureDevices.applications) {
+        self.listInputs = listInputs
+        self.listApplications = listApplications
         self.transcript = transcript ?? TranscriptWorkspace()
         self.permissions = permissions
         worker = RecordingWorker(queue: queue, hardware: hardware)
+        self.transcript.$finishing.removeDuplicates().sink { [weak self] finishing in
+            self?.finalizingTranscript = finishing
+        }.store(in: &observations)
         guard monitor else { return }
         let pressure = DispatchSource.makeMemoryPressureSource(eventMask: [.normal, .warning, .critical], queue: .main)
         pressure.setEventHandler { [weak self] in
             self?.constrained = self?.memoryPressure?.data.contains(.normal) != true
-            if self?.memoryPressure?.data.contains(.critical) == true { self?.transcript.criticalMemoryPressure() }
+            if self?.memoryPressure?.data.contains(.critical) == true {
+                self?.transcript.criticalMemoryPressure()
+                self?.onCriticalMemory?()
+            }
         }
         memoryPressure = pressure
         pressure.resume()
@@ -136,10 +157,10 @@ final class SessionController: ObservableObject {
     }
 
     func refresh() {
-        let availableInputs = CaptureDevices.inputs()
+        let availableInputs = listInputs()
         if inputs != availableInputs { inputs = availableInputs }
         let oldChoice = applications.first { $0.id == process }
-        let availableApps = CaptureDevices.applications()
+        let availableApps = listApplications()
         if applications != availableApps { applications = availableApps }
         if phase.canStart {
             if !didSelectDefault {
@@ -208,13 +229,18 @@ final class SessionController: ObservableObject {
     }
 
     func start() {
-        guard phase.canStart, consent, let input, let process,
+        guard phase.canStart, !transcript.active, !transcript.finishing, consent, let input, let process,
               let source = inputs.first(where: { $0.id == input }),
               let app = applications.first(where: { $0.id == process }) else { return }
         guard transcript.canBegin else {
             message = "Load the selected model or turn off local transcription to record audio only."
             return
         }
+        closingCaptureJournal = false
+        keepCurrentTranscript = retainTranscript
+        retainTranscript = false
+        onCaptureBegin?()
+        transcript.clearDisplay()
         selected = app
         generation = UUID()
         let token = generation
@@ -229,11 +255,13 @@ final class SessionController: ObservableObject {
         directory = nil
         lastSummary = nil
         let saving = save
+        save = false
         Task {
             let authorized = await permissions.authorizeMicrophone()
             guard generation == token else { return }
             refreshPermission()
             guard authorized else {
+                onCaptureClosed?()
                 phase = .failed
                 consent = false
                 message = "Microphone access is required. Review Microphone in Privacy & Security, then retry."
@@ -375,7 +403,8 @@ final class SessionController: ObservableObject {
                 DispatchQueue.main.async {
                     self.directory = directory
                     self.lastSummary = summary
-                    self.transcript.finish(directory: directory)
+                    self.onDuration?(summary?.activeSeconds ?? 0)
+                    self.finishTranscriptAndJournal()
                     self.phase = .completed
                     self.message = reason
                 }
@@ -383,7 +412,8 @@ final class SessionController: ObservableObject {
                 let summary = worker.lastSummary
                 DispatchQueue.main.async {
                     self.lastSummary = summary
-                    self.transcript.finish(directory: self.directory)
+                    self.onDuration?(summary?.activeSeconds ?? 0)
+                    self.finishTranscriptAndJournal()
                     self.phase = .failed
                     self.message = error.localizedDescription
                 }
@@ -412,7 +442,8 @@ final class SessionController: ObservableObject {
                     }
                     self.message = result
                     self.directory = folder
-                    self.transcript.finish(directory: folder)
+                    self.onDuration?(summary?.activeSeconds ?? 0)
+                    self.finishTranscriptAndJournal()
                     self.lastSummary = summary
                 }
             }
@@ -462,6 +493,7 @@ final class SessionController: ObservableObject {
         guard phase.canStart, let directory else { return }
         do {
             try AudioPipeline.deleteSession(at: directory)
+            if let id = UUID(uuidString: directory.lastPathComponent) { onRecordingDeleted?(id) }
             self.directory = nil
             message = "Recording deleted."
         } catch { message = error.localizedDescription }
@@ -471,11 +503,16 @@ final class SessionController: ObservableObject {
         let telemetrySummary = telemetryAccumulator.summary()
         generation = UUID()
         let worker = self.worker
-        let folder = queue.sync {
-            do { _ = try worker.finish("Application quit", telemetry: telemetrySummary) }
-            catch { NSLog("Diagnostic finalization failed") }
-            return worker.lastDirectory
+        let finalSeconds: Double? = queue.sync {
+            do { return try worker.finish("Application quit", telemetry: telemetrySummary)?.activeSeconds }
+            catch { NSLog("Diagnostic finalization failed"); return worker.lastSummary?.activeSeconds }
         }
-        transcript.finish(directory: folder)
+        if !phase.canStart, let finalSeconds { onDuration?(finalSeconds) }
+        finishTranscriptAndJournal()
+    }
+
+    private func finishTranscriptAndJournal() {
+        closingCaptureJournal = true
+        if transcript.active { transcript.finish() } else { onCaptureClosed?() }
     }
 }

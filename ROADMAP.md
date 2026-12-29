@@ -2,6 +2,14 @@
 
 Oats AI-Notepad is an **open-source, fully offline-first** native Swift/SwiftUI macOS assistant for Apple Silicon (M1+, including 8 GB models, macOS 14.2+). All core functionality runs locally without mandatory internet access, accounts, API keys, subscriptions, telemetry, cloud inference, Python, or Ollama.
 
+## Current development preview
+
+The integrated workspace, local note recovery, optional speaker labels and quiet-speech updates are included. See [Phase 1A.2](Documentation/PHASE_1A2_RESULTS.md) for measured results. The next reliability priority is recovery from sustained decoder overload. Physical capture validation and lower-memory testing remain open.
+
+## Earlier planning snapshot
+
+The table below records the original plan. Refer to the README for current capabilities.
+
 | Milestone | Dependency | Acceptance | Progress |
 | --- | --- | --- | --- |
 | Research 1 and 2 | Local static study and independent design | Preserved evidence, design alternatives and unknowns | Snapshot imported at `20b919d` |
