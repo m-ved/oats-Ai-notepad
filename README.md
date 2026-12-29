@@ -1,87 +1,117 @@
+<div align="center">
+
 # Oats AI-Notepad
 
-Take notes alongside a live transcript on your Mac. Oats captures your microphone and a selected application separately, then transcribes speech locally with WhisperKit. No meeting bot, account or cloud transcription service is required.
+**Open-source meeting notes and offline transcription for Apple Silicon Macs**
 
-**Developer preview** · Apple Silicon · macOS 14.2+ deployment target · SwiftUI · [MIT](LICENSE)
+Write notes while you talk. Search the transcript later. Export both as Markdown.
 
-[Quick start](#quick-start) · [Offline models](#offline-whisper-models) · [Benchmarks](#transcription-benchmarks) · [Screenshots](#workspace-preview) · [Privacy](#privacy-and-recordings)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2E6B47?style=flat-square)](LICENSE)
+[![SwiftUI](https://img.shields.io/badge/SwiftUI-Native_macOS-273D35?style=flat-square)](Sources/UI)
+[![Apple Silicon](https://img.shields.io/badge/Apple_Silicon-macOS_14.2%2B-273D35?style=flat-square)](#quick-start)
+[![Contributions welcome](https://img.shields.io/badge/Contributions-welcome-2E6B47?style=flat-square)](#contribute)
 
-![Oats meeting library with synthetic notes](Documentation/Phase0C1/02-library.png)
+[**Build from source**](#quick-start) · [See the results](#benchmarks) · [Explore the code](#contribute) · [Report a bug](https://github.com/m-ved/oats-Ai-notepad/issues/new)
 
-## What works today
+</div>
 
-- Write notes, search retained transcripts, favorite meetings and organize collections.
-- Monitor both audio sources, pause capture and control whether to keep audio and transcripts independently.
-- Recover interrupted drafts and restore recently deleted meetings.
-- Run experimental **Find speakers** on retained audio with separate [SpeakerKit models](Documentation/SPEAKERKIT_MODEL_SETUP.md). Review and correct anonymous labels.
-- Copy or export [Markdown and plain text](Documentation/EXPORT_FORMATS.md). Include hidden microphone repeats when you need the full record.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Documentation/Phase0C1/03-transcript-dark.png">
+  <img src="Documentation/Phase0C1/09-active-synthetic.png" alt="Oats on macOS showing meeting notes alongside a timestamped transcript" width="100%">
+</picture>
+
+Oats captures your microphone and a selected app on separate channels. WhisperKit transcribes both on your Mac. Once you have the models, you can work offline without an account, API key, subscription or meeting bot.
+
+**Developer preview** · Build with Xcode. The screenshots use sample meetings from the production app.
+
+## Benchmarks
+
+| What we measured | Result | Test conditions |
+| --- | ---: | --- |
+| [Time to first visible text](Documentation/PHASE_1A2_RESULTS.md#live-speed) | **2.16 s** median | 3.90 s at the 95th percentile in a 30-minute simulated meeting |
+| [Audio dropped during transcription](Documentation/PHASE_1A2_RESULTS.md#live-speed) | **0 chunks** | Two channels at live speed with previews enabled for 30 minutes |
+| [Table microphone word error rate](Documentation/QUIET_SPEECH_RECOVERY.md) | **41.7% → 18.0%** | Before and after the quiet-speech fix, measured on 2,484 words from held-out AMI recordings during single-speaker passages |
+
+Tests ran on an M2 Pro with 16 GB of memory and compressed Whisper Large V3 Turbo. On [six real AMI meetings](Documentation/SPEAKER_BENCHMARK_RESULTS.md#real-meetings) totaling 184 minutes, experimental speaker labeling found the exact speaker count in **4 of 6** meetings and measured **16.2% diarization error**. That measures who spoke when, separately from transcription accuracy.
+
+> [!IMPORTANT]
+> Background noise can produce incorrect text. In a [stress test with decoding slowed threefold](Documentation/NOISY_ROOM_LOAD.md), the microphone queue overflowed and lost audio. Live hardware acceptance, 8 GB Macs and the minimum macOS version still need testing.
+
+[Real meeting results](Documentation/REAL_SPEECH_RESULTS.md) · [Hindi and Hinglish](Documentation/MULTILINGUAL_RESULTS.md) · [Benchmark scripts](Scripts/)
+
+## From conversation to Markdown
+
+| Find a past meeting | Review who said what |
+| --- | --- |
+| [![Meeting library with recent notes and collections](Documentation/Phase0C1/02-library.png)](Documentation/Phase0C1/02-library.png) | [![Transcript with editable speaker labels](Documentation/Phase1A/15-speakers.png)](Documentation/Phase1A/15-speakers.png) |
+| Search saved transcripts, organize notes into collections and favorite meetings you return to. | Run **Find speakers** on retained audio, then rename speakers or correct individual lines. |
+
+- **During a call** — Watch [both audio meters](Documentation/Phase0C1/10-floating-panel.png), pause capture and type notes beside the live transcript.
+- **After a call** — Copy notes or [export Markdown and plain text](Documentation/EXPORT_FORMATS.md) with optional timestamps. Include hidden microphone repeats when you need the complete record.
+- **After an interruption** — [Recover unfinished drafts](Documentation/CRASH_RECOVERY.md) or restore meetings from [Recently Deleted](Documentation/Phase0C1/13-deleted.png).
 
 ## Quick start
 
-Use an Apple Silicon Mac running macOS 14.2 or later and a compatible Xcode installation. The first build may need internet access to resolve Swift packages. From the repository root, run
+You'll need an **Apple Silicon Mac**, macOS 14.2 or later and a compatible Xcode installation. The first build may need internet access to fetch Swift packages. You can try the notes workspace before installing any AI models.
 
 ```sh
+git clone https://github.com/m-ved/oats-Ai-notepad.git
+cd oats-Ai-notepad
 Scripts/check.sh build
 open "DerivedData/Build/Products/Release/Oats AI-Notepad.app"
 ```
 
-Alternatively, open `MeetingEngine.xcodeproj` in Xcode, select the **MeetingEngine** scheme and **My Mac**, then run.
+Prefer Xcode? Open `MeetingEngine.xcodeproj`, select the **MeetingEngine** scheme and **My Mac**, then run.
 
-1. Open the meeting workspace and choose a microphone and an application that is playing audio. Browser tabs may share one audio process.
-2. For transcription, import the local model folder and load a model. First-time preparation can take several minutes.
-3. Choose what to retain, obtain consent from everyone involved and start capture. Grant the requested macOS permissions and check both meters.
-4. Stop capture and wait for finalization before exporting. Headphones help prevent playback from reaching the microphone.
+### Set up offline transcription
 
-## Offline Whisper models
+Model weights and tokenizers are separate downloads. Pick one row and download the complete Core ML folder plus `tokenizer.json` and `tokenizer_config.json` from the matching tokenizer link.
 
-Model weights and tokenizers are supplied separately. Choose one matching pair. The links below point to model assets for manual setup.
+| Model | Core ML folder | Tokenizer files |
+| --- | --- | --- |
+| Whisper Small multilingual | [Small](https://huggingface.co/argmaxinc/whisperkit-coreml/tree/main/openai_whisper-small) | [whisper-small](https://huggingface.co/openai/whisper-small/tree/main) |
+| Whisper Large V3 Turbo compressed | [Turbo 632 MB](https://huggingface.co/argmaxinc/whisperkit-coreml/tree/main/openai_whisper-large-v3-v20240930_turbo_632MB) | [whisper-large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo/tree/main) |
 
-| Model | Core ML files | Tokenizer files | First preparation¹ |
-| --- | --- | --- | ---: |
-| Whisper Small multilingual | [Small](https://huggingface.co/argmaxinc/whisperkit-coreml/tree/main/openai_whisper-small) | [Small tokenizer](https://huggingface.co/openai/whisper-small/tree/main) | ~33 s |
-| Whisper Large V3 Turbo compressed | [Turbo 632MB variant](https://huggingface.co/argmaxinc/whisperkit-coreml/tree/main/openai_whisper-large-v3-v20240930_turbo_632MB) | [Turbo tokenizer](https://huggingface.co/openai/whisper-large-v3-turbo/tree/main) | ~217 s |
+1. Put the original Core ML folder inside `LocalModels/`. Keep the folder name and compiled bundles intact.
+2. Put the two tokenizer files in `LocalModels/tokenizers/whisper-small/` or `LocalModels/tokenizers/whisper-large-v3-turbo/`.
+3. In [Local models](Documentation/Phase0C1/06-models.png), choose the parent `LocalModels` folder and load the model. First-time preparation can take several minutes. Keep the folder available for future sessions.
 
-¹ First-time Core ML preparation on the test M2 Pro. Allow several minutes for Turbo.
+**Optional speaker labels** require [separate SpeakerKit models](Documentation/SPEAKERKIT_MODEL_SETUP.md) and retained audio. You can transcribe without them.
 
-Keep the original model folder name and all compiled bundles intact under `LocalModels/`. Place the matching tokenizer files in `LocalModels/tokenizers/whisper-small/` or `LocalModels/tokenizers/whisper-large-v3-turbo/`. Select the parent `LocalModels` folder in the app. Oats AI-Notepad reads these files in place, so keep the folder available.
+### Start your first meeting
 
-[Model compatibility](Documentation/MODEL_COMPATIBILITY.md) · [Offline requirements](Documentation/OFFLINE_REQUIREMENTS.md)
+Choose your microphone and a playing application, confirm everyone's consent, select what to keep and start capture. Grant the requested macOS permissions and check both meters. Headphones reduce microphone echo. Browser tabs can share an audio process, so check what else is playing.
 
-## Transcription benchmarks
+## Privacy and storage
 
-On held-out AMI table microphone excerpts with one person speaking, the updated live pipeline reduced word error rate from **41.7% to 18.0%**. These are benchmark results from an M2 Pro with 16 GB of memory using compressed Turbo. Overlap, noise and language affect accuracy.
+Oats autosaves notes as plain JSON in `~/Library/Application Support/MeetingEngine/Notes/`. Anyone with access to those files can read them. You choose separately whether to retain raw audio and the final transcript for each meeting.
 
-[Quiet speech results](Documentation/QUIET_SPEECH_RECOVERY.md) · [Real speech evaluation](Documentation/REAL_SPEECH_RESULTS.md) · [Multilingual tests](Documentation/MULTILINGUAL_RESULTS.md)
+Manage kept audio under **Recordings**. Exported files are independent copies. Review the [storage format](Documentation/MEETING_STORAGE.md), [echo filter](Documentation/ECHO_FILTER_VALIDATION.md) and [offline requirements](Documentation/OFFLINE_REQUIREMENTS.md).
 
-**Known limit** — A [simulated threefold decoder slowdown](Documentation/NOISY_ROOM_LOAD.md) caused sustained microphone transcription loss. Performance on 8 GB Macs and live hardware acceptance remain unverified.
+## Contribute
 
-## Workspace preview
+Oats is an MIT-licensed Swift and SwiftUI project. A reproducible bug report, a small regression test or a clearer setup guide is a useful first contribution.
 
-Production screens with synthetic data.
-
-| Live notes and transcription | Speaker corrections |
+| Want to improve… | Start here |
 | --- | --- |
-| ![Meeting workspace](Documentation/Phase0C1/09-active-synthetic.png) | ![Speaker labels](Documentation/Phase1A/15-speakers.png) |
+| Capture reliability on slower Macs | [Audio scheduler](Sources/Transcription/AudioChunkScheduler.swift) · [Overload experiment](Documentation/NOISY_ROOM_LOAD.md) |
+| Quiet speech and multilingual accuracy | [Transcription pipeline](Sources/Transcription/) · [Real speech scoring](Scripts/RealSpeech/) |
+| Speaker corrections and echo filtering | [Speaker code](Sources/Speakers/) · [Regression tests](Tests/SpeakerTests.swift) |
+| Accessibility and keyboard navigation | [Production SwiftUI views](Sources/UI/) · [UI tests](Tests/WorkspaceVisualTests.swift) |
 
-The [separate design prototype](UI-Preview/README.md) includes simulated features such as meeting chat and enhanced summaries.
-
-## Privacy and recordings
-
-Notes autosave as plain JSON on your Mac. Audio and transcript retention are separate choices. Check your settings before each meeting. Manage retained audio in Recordings. Exported files are independent copies.
-
-[Storage details](Documentation/MEETING_STORAGE.md) · [Recovery](Documentation/CRASH_RECOVERY.md) · [Echo filtering](Documentation/ECHO_FILTER_VALIDATION.md)
-
-## Development and testing
-
-Run the automated tests and synthetic audio leakage checks from the repository root.
+Fork the repository, create a branch and run the checks from the project root.
 
 ```sh
 Scripts/check.sh test
 python3 Scripts/measure-leakage.py self-test
 ```
 
-[Architecture](Documentation/ARCHITECTURE.md) · [Transcription providers](Documentation/PROVIDER_GUIDE.md) · [Hardware tests](Documentation/TESTING.md) · [Known issues](Documentation/KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
+[Open an issue](https://github.com/m-ved/oats-Ai-notepad/issues/new) with your Mac chip, memory, macOS version, model and steps to reproduce. Use synthetic examples and remove personal paths. Keep private recordings, transcripts, credentials and model weights out of issues and pull requests.
+
+For a pull request, explain the user-visible change, list the tests you ran and include screenshots for UI changes. The [design prototype](UI-Preview/) is separate from the app. Its meeting chat and generated summaries use simulated data.
+
+[Architecture](Documentation/ARCHITECTURE.md) · [Provider guide](Documentation/PROVIDER_GUIDE.md) · [Testing](Documentation/TESTING.md) · [Known issues](Documentation/KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
 
 ## License
 
-Oats AI-Notepad is available under the [MIT License](LICENSE). See [dependency licenses](Documentation/DEPENDENCY_LICENSES.md) for third-party terms.
+[MIT](LICENSE) © 2026 m-ved. Third-party libraries and model weights have [their own licenses](Documentation/DEPENDENCY_LICENSES.md).
